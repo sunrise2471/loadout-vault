@@ -50,11 +50,10 @@
   <main id="main" class="page" tabindex="-1">
     <section class="hero">
       <div class="hero-copy">
-        <p class="hero-eyebrow" data-i18n="hero.eyebrow">英雄联盟 · 设置快照</p>
         <h1 class="hero-quote"><span class="quote-mark" data-i18n="hero.quoteOpen">“</span><span data-i18n="hero.quoteText">改变，就是好事。</span><span class="quote-mark" data-i18n="hero.quoteClose">”</span></h1>
-        <p class="quote-by" data-i18n="hero.attribution">— 卡兹克</p>
-        <p class="hero-body" data-i18n="hero.body">把当前账号的游戏内设置存成快照；登录另一个账号后，还原鼠标、镜头、按键和 HUD。也可以从设置库下载一份快照。</p>
-        <p class="notice" data-i18n="hero.notice">示例配置可直接下载；点右上角「上传设置」分享你的快照。上传后公开可见，账号信息会被剥离，只保留三个游戏内设置文件与位置/DPI 等参考档案。</p>
+        <p class="quote-by" data-i18n="hero.attribution">卡兹克</p>
+        <p class="hero-body" data-i18n="hero.body">把当前账号的鼠标、镜头、按键和 HUD 存成快照；换号或换机后，原样还原。也可以从设置库下载一份。</p>
+        <p class="notice" data-i18n="hero.notice">示例可直接下载；上传的配置公开可见，账号信息会被剥离，只保留三个游戏内设置文件。</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#grid" data-i18n="hero.cta">浏览配置</a>
         </div>
@@ -84,7 +83,10 @@
       </div>
     </section>
 
-    <div id="count" class="count" role="status"></div>
+    <div class="grid-head">
+      <h2 class="grid-title" data-i18n="grid.title">配置库</h2>
+      <div id="count" class="count" role="status"></div>
+    </div>
     <p id="uploadStatus" class="upload-status" hidden role="status"></p>
     <section id="grid" class="grid" data-i18n-aria-label="filters.list" aria-label="配置列表"></section>
     <button id="loadMore" class="btn load-more" type="button" hidden></button>
@@ -100,6 +102,7 @@
     <a class="link-quiet" href="dl/LoadoutVault-win64.zip" download data-i18n="footer.downloadZip">便携版 zip</a>
     <a class="link-quiet" href="dl/SHA256SUMS.txt" data-i18n="footer.downloadSums">SHA-256</a>
     <a class="link-quiet" href="https://github.com/sunrise2471/loadout-vault" target="_blank" rel="noopener" data-i18n="footer.github">GitHub 项目页</a>
+    <span class="footer-credit" data-i18n="footer.artCredit">卡兹克原画 © Riot Games，非官方非商业使用</span>
     <span id="updated" class="updated"></span>
   </footer>
 

@@ -15,6 +15,13 @@
   --bg: #060B12;
   --surface: #0B1420;
   --surface-2: #101B29;
+  --surface-3: #0A121D;
+  --accent-soft: rgba(200, 170, 110, 0.55);
+  --plate-shadow: rgba(0, 0, 0, 0.38);
+  --panel-shadow: rgba(0, 0, 0, 0.5);
+  --bevel-soft: rgba(237, 230, 214, 0.04);
+  --bevel-top: rgba(255, 255, 255, 0.22);
+  --bevel-bottom: rgba(0, 0, 0, 0.18);
   --ink: #EDE6D6;
   --ink-2: #C6BFB1;
   --muted: #8E9AA8;
@@ -66,13 +73,6 @@ body { background: var(--bg); }
   width: 100vw;
   background: linear-gradient(180deg, #081019 0%, #060B12 78%);
 }
-.hero-eyebrow {
-  margin: 0 0 16px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--muted);
-}
 .hero h1.hero-quote {
   font-family: var(--display);
   font-weight: 600;
@@ -98,7 +98,7 @@ body { background: var(--bg); }
   background-size: 260px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 16px 40px var(--plate-shadow);
 }
 .hero-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .hero-head-text { min-width: 0; }
@@ -157,7 +157,7 @@ body { background: var(--bg); }
 }
 .search, .select-wrap select {
   border-radius: 3px;
-  background: #0A121D;
+  background: var(--surface-3);
   border-color: var(--control-border);
 }
 .search:focus-visible, .select-wrap select:focus-visible, .btn:focus-visible, .card:focus-visible, .close:focus-visible, .link-quiet:focus-visible, .role-chip:focus-visible {
@@ -168,7 +168,7 @@ body { background: var(--bg); }
   height: 32px;
   border-radius: 3px;
   border-color: var(--border-strong);
-  background: #0A121D;
+  background: var(--surface-3);
 }
 .role-chip:hover { border-color: var(--accent-border); color: var(--ink); }
 .role-chip .role-icon { width: 16px; height: 16px; }
@@ -222,13 +222,13 @@ body { background: var(--bg); }
   border-radius: 4px;
   border-color: var(--border-strong);
   background: var(--surface);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 56px var(--panel-shadow);
 }
 .detail-head h2 { font-family: var(--display); font-weight: 600; color: #F2E9D8; }
 .summary-cell {
   border-radius: 3px;
   border-color: var(--hairline);
-  background: #0A121D;
+  background: var(--surface-3);
 }
 .summary-cell .stat-value { font-family: var(--mono); font-size: 17px; color: var(--ink); }
 .full-settings summary { color: var(--accent); }
@@ -240,7 +240,6 @@ body { background: var(--bg); }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding: 44px 0 34px; }
   .hero::before { background: linear-gradient(180deg, #081019 0%, #060B12 82%); }
-  .hero-card { background-size: 220px; }
 }
 
 @media (max-width: 640px) {
@@ -248,7 +247,6 @@ body { background: var(--bg); }
   .role-chip { height: 44px; }
   .hero { padding-top: 34px; }
   .hero h1.hero-quote { font-size: clamp(32px, 9vw, 42px); }
-  .hero-eyebrow { font-size: 10px; }
   .hero::before { background: linear-gradient(180deg, #081019 0%, #060B12 84%); }
 }
 
@@ -272,4 +270,203 @@ body { background: var(--bg); }
   background: var(--accent);
   border-color: var(--accent);
   color: #11161D;
+}
+/* ---- hextech plate pass ------------------------------------------------
+   The site is a vault ledger, not a poster: one brass-framed plate per
+   record, a champion splash only inside the featured plate, and numbers
+   that lead with the setting players actually tune first. */
+
+/* the crest sits on a small brass plate */
+.topbar .mark {
+  padding: 4px;
+  border: 1px solid var(--accent-border);
+  border-radius: 2px;
+  box-sizing: content-box;
+}
+
+/* the quote gets a loading-screen rule above it instead of an eyebrow */
+.hero-copy { position: relative; }
+.hero-copy::before {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 1px;
+  margin: 0 0 22px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.quote-by {
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* featured plate: real data over a muted champion silhouette */
+.hero-card {
+  isolation: isolate;
+  border-radius: 2px;
+  border-color: var(--border-strong);
+  background-color: var(--surface-2);
+  background-image: none;
+  box-shadow: inset 0 1px 0 var(--accent-border), 0 16px 40px var(--plate-shadow);
+}
+.hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("assets/khazix-splash.jpg") center 16% / cover no-repeat;
+  opacity: 0.26;
+  -webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 62%);
+  mask-image: linear-gradient(90deg, transparent 8%, #000 62%);
+  pointer-events: none;
+}
+.hero-card::after,
+.card::before,
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--accent), var(--accent)) left top / 12px 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left top / 1px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right top / 12px 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right top / 1px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left bottom / 12px 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left bottom / 1px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right bottom / 12px 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right bottom / 1px 12px no-repeat;
+  opacity: 0.32;
+}
+.hero-head::after {
+  content: "01";
+  margin-left: auto;
+  align-self: flex-start;
+  font: 10px/1 var(--mono);
+  color: var(--muted);
+}
+
+/* the featured plate reads the mouse first, the other sliders after it */
+.hero-card .rulers { gap: 16px; margin-top: 18px; }
+.hero-card .ruler:first-child {
+  margin-bottom: 2px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+.hero-card .ruler:first-child .ruler-value {
+  font-size: 30px;
+  color: var(--accent-hover);
+}
+.hero-card .ruler:first-child .ruler-track { height: 8px; }
+.hero-card .ruler:first-child .ruler-fill { background: var(--accent-soft); }
+.hero-card .ruler:not(:first-child) .ruler-value {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.hero-card .ruler:not(:first-child) .ruler-name { font-size: 11px; color: var(--muted); }
+.hero-card-meta {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* the ledger header */
+.grid-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0 12px;
+}
+.grid-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.grid-head .count {
+  padding: 0;
+  font: 11px/1.4 var(--mono);
+  color: var(--muted);
+}
+.grid-head .count::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 8px;
+  background: var(--accent-border);
+  transform: rotate(45deg);
+  vertical-align: 1px;
+}
+.grid-head .count:empty::before { display: none; }
+
+/* cards are inventory plates: a stamp, a frame, one leading number */
+.grid { counter-reset: plate; }
+.card {
+  border-radius: 2px;
+  padding: 18px 18px 16px;
+}
+.card::after {
+  counter-increment: plate;
+  content: counter(plate, decimal-leading-zero);
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font: 10px/1 var(--mono);
+  color: var(--muted);
+  opacity: 0.75;
+}
+.card:hover::after { color: var(--accent); opacity: 1; }
+.card-head { padding-right: 24px; }
+.card .card-stats { grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card .card-stats > span:first-child .stat-value {
+  font-size: 21px;
+  color: var(--accent-hover);
+}
+.card .card-stats > span:not(:first-child) .stat-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.card .card-stats .stat-label { font-size: 10px; }
+
+/* angular controls, quiet bevels */
+.role-chip { border-radius: 2px; }
+.role-chip:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.search, .select-wrap select, .panel input[type="text"], .copy-row input[type="text"] {
+  border-radius: 3px;
+}
+.btn {
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 var(--bevel-soft);
+}
+.btn-primary {
+  box-shadow: inset 0 1px 0 var(--bevel-top), inset 0 -1px 0 var(--bevel-bottom);
+}
+.panel {
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 var(--accent-border), 0 24px 56px var(--panel-shadow);
+}
+.summary-cell { border-radius: 2px; }
+.close { border-radius: 2px; }
+.footer-credit { font-size: 11px; color: var(--muted); opacity: 0.75; }
+
+@media (max-width: 860px) {
+  .hero-copy::before { margin-bottom: 18px; }
+  .grid-head { padding-top: 16px; }
+}
+
+@media (max-width: 640px) {
+  .hero-copy::before { margin-bottom: 16px; }
+  .grid-head { flex-wrap: wrap; gap: 6px; }
+  .grid-title { font-size: 16px; }
+  .card::after { top: 10px; right: 12px; }
+  .footer-credit { width: 100%; }
 }

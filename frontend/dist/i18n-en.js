@@ -183,7 +183,6 @@
         emptyError: "Name cannot be empty",
       },
       guide: {
-        kicker: "First run · Four steps",
         title: "User guide",
         progress: "Step {current} of {total}",
         skip: "Skip",

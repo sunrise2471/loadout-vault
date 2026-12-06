@@ -187,7 +187,6 @@
         emptyError: "名称不能为空",
       },
       guide: {
-        kicker: "首次使用 · 四步上手",
         title: "使用指南",
         progress: "第 {current} / {total} 步",
         skip: "跳过",
