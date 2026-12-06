@@ -23,7 +23,8 @@ func TestVersionResourcesMatchAppVersion(t *testing.T) {
 	if got := string(match[1]); got != appVersion {
 		t.Errorf("LoadoutVault.iss MyAppVersion = %q, want %q", got, appVersion)
 	}
-	match = regexp.MustCompile(`(?m)^VersionInfoVersion=([0-9.]+)$`).FindSubmatch(iss)
+	// The .iss may be checked out with CRLF on Windows; ignore the trailing CR.
+	match = regexp.MustCompile(`(?m)^VersionInfoVersion=([0-9.]+)\r?$`).FindSubmatch(iss)
 	if match == nil {
 		t.Fatal("LoadoutVault.iss: VersionInfoVersion not found")
 	}
