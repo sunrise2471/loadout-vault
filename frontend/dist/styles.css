@@ -776,6 +776,9 @@ input[type="text"]:focus-visible {
   font-size: 13px;
 }
 .state-text { color: var(--ink-2); }
+/* Structural drift is a heads-up, not an error: it uses the accent bar
+   instead of the danger bar the other state banners carry. */
+.schema-banner { border-left-color: var(--accent); }
 
 @media (max-width: 720px) {
   .share-row { flex-wrap: wrap; }

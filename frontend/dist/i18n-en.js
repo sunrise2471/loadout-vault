@@ -95,6 +95,8 @@
         noDrift: "Structure matches the baseline",
         drift: "Compared with the baseline",
         driftShort: "Structure changed",
+        driftBanner: "The settings files changed structurally (possibly a game update).",
+        driftBannerAction: "Review changes",
         added: "Added",
         removed: "Removed",
         typeChanged: "Type changed",

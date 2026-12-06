@@ -449,6 +449,8 @@
         warning: "",
         failed: false,
         message: "",
+        verified: true,
+        verifyWarning: "",
       };
     },
   };
@@ -513,6 +515,7 @@
   let rollbackConfigDir = "";
   let localState = null;
   let stateBanner = null;
+  let schemaBanner = null;
 
   const SCHEMA_DIFF_KEYS = ["added", "removed", "typeChanged", "addedFiles", "removedFiles"];
   const SCHEMA_LIST_LIMIT = 40;
@@ -549,6 +552,8 @@
   }
 
   const ERROR_MAP = [
+    ["写入后无法校验设置文件", "Could not verify the settings files after writing"],
+    ["写入后有", "After writing, some keys were not confirmed"],
     ["没有需要写入的项", "Nothing to write"],
     ["缺少计划标识", "Missing plan token; preview the plan again"],
     ["设置文件或快照在预览后发生了变化", "Settings or snapshot changed after the preview; preview again"],
@@ -1199,6 +1204,46 @@
     if (stateBanner) stateBanner.hidden = true;
   }
 
+  // A game update can change the structure of the settings files (new keys,
+  // removed keys, changed types). The schema button already turns warning, but
+  // a player who never looks at the footer needs the drift surfaced where the
+  // other state notices live: the banner offers the detail panel and the
+  // "accept this baseline" action.
+  function ensureSchemaBanner() {
+    if (schemaBanner) return schemaBanner;
+    schemaBanner = document.createElement("div");
+    schemaBanner.className = "state-banner schema-banner";
+    schemaBanner.hidden = true;
+    const text = document.createElement("span");
+    text.className = "state-text";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-quiet";
+    button.addEventListener("click", openSchemaModal);
+    schemaBanner.append(text, button);
+    els.actionNotice.after(schemaBanner);
+    return schemaBanner;
+  }
+
+  function paintSchemaBanner() {
+    if (!schemaBanner) return;
+    const text = schemaBanner.querySelector(".state-text");
+    const button = schemaBanner.querySelector("button");
+    text.textContent = t("schema.driftBanner");
+    button.textContent = t("schema.driftBannerAction");
+  }
+
+  function showSchemaBanner() {
+    if (!install || !schemaDriftDetected) return;
+    ensureSchemaBanner();
+    paintSchemaBanner();
+    schemaBanner.hidden = false;
+  }
+
+  function hideSchemaBanner() {
+    if (schemaBanner) schemaBanner.hidden = true;
+  }
+
   async function refreshLocalState() {
     let info = null;
     try {
@@ -1428,6 +1473,8 @@
       schemaDriftDetected = false;
     }
     renderSchemaButton();
+    if (schemaDriftDetected) showSchemaBanner();
+    else hideSchemaBanner();
   }
 
   function schemaTotals(current) {
@@ -1597,11 +1644,16 @@
       schemaDriftDetected = hasSchemaDrift(report && report.drift);
       renderSchemaButton();
       renderSchemaPanel(report);
+      if (schemaDriftDetected) showSchemaBanner();
+      else hideSchemaBanner();
     } catch (err) {
       if (seq !== schemaSeq) return;
       schemaLoading = false;
       schemaReport = null;
       schemaError = err;
+      schemaDriftDetected = false;
+      renderSchemaButton();
+      hideSchemaBanner();
       renderSchemaPanel(null);
     }
   }
@@ -2702,13 +2754,19 @@
         return t(countKey("action.appliedFiles", applied.length), { count: applied.length, path: result.backupDir }) + backupNote;
       });
       const wasRunning = clientRunning && !clientStateUnknown;
-      if (result.warning || wasRunning) {
+      // A failed post-write verification means the documented write-back
+      // actually happened: the values are not on disk. It is the one outcome
+      // the player must not miss, so it gets its own notice ahead of the
+      // generic warning and is shown as an error.
+      const verifyFailed = !!result.verifyWarning;
+      if (result.warning || wasRunning || verifyFailed) {
         setActionNotice(() => {
           const bits = [];
+          if (verifyFailed) bits.push(localizeError(result.verifyWarning));
           if (result.warning) bits.push(localizeError(result.warning));
           if (wasRunning) bits.push(t("status.appliedRestart"));
           return bits.join(" ");
-        }, !!result.warning);
+        }, !!(result.warning || verifyFailed));
       }
       await refreshSnapshots(appliedPath);
       showRollbackBanner(result);

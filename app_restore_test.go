@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"loadout-vault/internal/lockfile"
+	"loadout-vault/internal/lolcfg"
 )
 
 func TestRestoreRequiresMatchingPlanToken(t *testing.T) {
@@ -106,4 +107,73 @@ func TestRestoreRefusesWhileAnotherProcessHoldsTheLock(t *testing.T) {
 	if got := mustRead(t, gamePath); !bytes.Contains(got, []byte("GameMouseSpeed=11")) {
 		t.Fatal("Restore after Release did not apply the snapshot")
 	}
+}
+
+func TestRestoreReportsVerifiedOnSuccess(t *testing.T) {
+	app, cfg := newTestInstall(t)
+	snap, err := app.CreateSnapshot("", "", SnapshotMeta{})
+	if err != nil {
+		t.Fatalf("CreateSnapshot: %v", err)
+	}
+	gamePath := filepath.Join(cfg, "game.cfg")
+	changed := bytes.Replace([]byte(appGameCFG), []byte("GameMouseSpeed=11"), []byte("GameMouseSpeed=1"), 1)
+	if err := os.WriteFile(gamePath, changed, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := app.Plan(snap.Path, false)
+	if err != nil {
+		t.Fatalf("Plan: %v", err)
+	}
+	result, err := app.Restore(snap.Path, false, true, plan.Token, "")
+	if err != nil {
+		t.Fatalf("Restore: %v", err)
+	}
+	if !result.Verified {
+		t.Fatalf("successful apply was not reported as verified: %q", result.VerifyWarning)
+	}
+	if result.VerifyWarning != "" {
+		t.Fatalf("successful apply carries a verify warning: %q", result.VerifyWarning)
+	}
+}
+
+func TestVerifyAfterApplyDetectsWriteBack(t *testing.T) {
+	app, cfg := newTestInstall(t)
+	snap, err := app.CreateSnapshot("", "", SnapshotMeta{})
+	if err != nil {
+		t.Fatalf("CreateSnapshot: %v", err)
+	}
+	gamePath := filepath.Join(cfg, "game.cfg")
+	// The documented write-back risk: the target still holds the old value, so
+	// a plan that would write the snapshot's value must be reported as not
+	// verified — the keys were not actually written (or were undone after).
+	changed := bytes.Replace([]byte(appGameCFG), []byte("GameMouseSpeed=11"), []byte("GameMouseSpeed=1"), 1)
+	if err := os.WriteFile(gamePath, changed, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	corePlan, err := buildCorePlan(t, snap.Path, cfg)
+	if err != nil {
+		t.Fatalf("buildCorePlan: %v", err)
+	}
+	verified, warning := app.verifyAfterApply(corePlan, cfg)
+	if verified {
+		t.Fatal("write-back scenario was reported as verified")
+	}
+	if !strings.Contains(warning, "GameMouseSpeed") {
+		t.Fatalf("warning does not name the affected key: %q", warning)
+	}
+}
+
+// buildCorePlan builds the core *lolcfg.Plan for a snapshot against the
+// current install, bypassing the frontend-facing PlanInfo layer.
+func buildCorePlan(t *testing.T, snapshotPath, cfg string) (*lolcfg.Plan, error) {
+	t.Helper()
+	snap, err := lolcfg.LoadSnapshot(snapshotPath)
+	if err != nil {
+		return nil, err
+	}
+	target, err := lolcfg.ReadFileSet(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return lolcfg.BuildPlan(snap.FileSet(), target, lolcfg.Options{})
 }

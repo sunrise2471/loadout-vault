@@ -136,6 +136,12 @@ type RestoreInfo struct {
 	// written. The backups are the way back, so they travel with the failure.
 	Failed  bool   `json:"failed"`
 	Message string `json:"message"`
+	// Verified reports whether every key the plan wrote was confirmed on disk
+	// by re-reading the files after the apply. It is false when the client
+	// rewrote a file right after the write (the documented write-back risk);
+	// VerifyWarning carries the affected keys then.
+	Verified      bool   `json:"verified"`
+	VerifyWarning string `json:"verifyWarning,omitempty"`
 }
 
 func NewApp() *App {
@@ -876,6 +882,12 @@ func (a *App) Restore(snapshotPath string, includeHardware bool, allowRunning bo
 		}
 		warning += result.Warning
 	}
+	// Re-read the written files once more: the documented write-back risk means
+	// a successful write can still be undone right after it. The verification
+	// never rolls back — the files are already written — it only tells the
+	// player whether the values are actually on disk. It stays separate from
+	// the general warning so the frontend can show it ahead of the rest.
+	verified, verifyWarning := a.verifyAfterApply(plan, inst.ConfigDir)
 	if err := a.setLastApplied(snapshotPath); err != nil {
 		a.logf("记录上次应用失败（%s）: %v", snapshotPath, err)
 		if warning != "" {
@@ -891,14 +903,46 @@ func (a *App) Restore(snapshotPath string, includeHardware bool, allowRunning bo
 		}
 		warning += "设置已写入，但读取锁定状态失败：" + err.Error()
 		return RestoreInfo{
-			Written:    result.Written,
-			BackupDir:  backup,
-			PreApply:   preApply,
-			AutoBackup: preApply,
-			Warning:    warning,
+			Written:       result.Written,
+			BackupDir:     backup,
+			PreApply:      preApply,
+			AutoBackup:    preApply,
+			Warning:       warning,
+			Verified:      verified,
+			VerifyWarning: verifyWarning,
 		}, nil
 	}
-	return RestoreInfo{Written: result.Written, BackupDir: backup, Locked: locked, PreApply: preApply, AutoBackup: preApply, Warning: warning}, nil
+	return RestoreInfo{Written: result.Written, BackupDir: backup, Locked: locked, PreApply: preApply, AutoBackup: preApply, Warning: warning, Verified: verified, VerifyWarning: verifyWarning}, nil
+}
+
+// verifyAfterApply re-reads the settings after a successful apply and reports
+// whether every written key landed on disk. It is a point-in-time check: it
+// confirms the files right after the write, not that the values survive a
+// later client exit (the documented write-back on exit is why the player is
+// told to restart the client and confirm in-game). A verification problem
+// never fails the apply: the files were already written, so it is a warning
+// the player must see, never a reason to roll back.
+func (a *App) verifyAfterApply(plan *lolcfg.Plan, configDir string) (bool, string) {
+	unverified, err := lolcfg.VerifyApplied(plan, configDir)
+	if err != nil {
+		a.logf("写入后校验失败（%s）: %v", configDir, err)
+		return false, "写入后无法校验设置文件：" + err.Error()
+	}
+	if len(unverified) > 0 {
+		a.logf("写入后有 %d 个键未确认（%s）", len(unverified), configDir)
+		// The write-back scenario can make nearly every written key
+		// unconfirmed; listing all of them would swamp the notice. Name a few
+		// and keep the total.
+		const maxListed = 5
+		listed := unverified
+		suffix := ""
+		if len(unverified) > maxListed {
+			listed = unverified[:maxListed]
+			suffix = fmt.Sprintf(" 等共 %d 个", len(unverified))
+		}
+		return false, fmt.Sprintf("写入后有 %d 个键未确认（可能被客户端回写覆盖）：%s%s", len(unverified), strings.Join(listed, "、"), suffix)
+	}
+	return true, ""
 }
 
 // RecoveryInfo reports a backup directory left behind by an apply that never

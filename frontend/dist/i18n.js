@@ -99,6 +99,8 @@
         noDrift: "结构与基线一致",
         drift: "与基线相比",
         driftShort: "结构有变化",
+        driftBanner: "检测到设置文件结构变化（可能是游戏更新所致）。",
+        driftBannerAction: "查看变化",
         added: "新增",
         removed: "删除",
         typeChanged: "类型变化",
