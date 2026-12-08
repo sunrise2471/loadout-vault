@@ -51,6 +51,11 @@ official Riot names; samples are small demo fixtures, not full player configs.
 ## What it does
 
 - **Snapshot** `game.cfg`, `input.ini`, and `PersistedSettings.json` into one portable file.
+- **Per-champion cast mode**: champion-specific quick/normal cast overrides (Viktor E,
+  Rumble R, Taliyah W and others) travel with `PersistedSettings.json`; a missing target
+  section is created from the source. Patch 26.8 also added broader per-champion keybind
+  profiles configured in-game; their storage format is not verified yet and is not claimed
+  by this release.
 - **Preview** a key-level diff before restoring: what will be written, what is skipped,
   and which hardware-bound settings (resolution, window mode, vsync, frame cap) stay
   with the target machine.

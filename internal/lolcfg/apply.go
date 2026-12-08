@@ -256,9 +256,17 @@ func ApplyPlan(plan *Plan, configDir string, opts ApplyOptions) (*ApplyResult, e
 				if p.Has(inner, c.Section, c.Key) {
 					return nil, fmt.Errorf("cannot write %s/%s/%s/%s: value type is incompatible", FilePersisted, inner, c.Section, c.Key)
 				}
-				if !p.Add(inner, c.Section, c.Key, c.New) {
-					return nil, fmt.Errorf("cannot write %s/%s/%s/%s: section is missing", FilePersisted, inner, c.Section, c.Key)
+				if p.Add(inner, c.Section, c.Key, c.New) {
+					continue
 				}
+				// The game writes sparse Quickbinds.<Champion> sections itself;
+				// create one only for the exact shape it uses, and only in the
+				// Input.ini cache. Any other missing section stays an error.
+				if inner == "Input.ini" && isChampionQuickbindWrite(c.Section, c.Key, c.New) &&
+					p.EnsureSection(inner, c.Section) && p.Add(inner, c.Section, c.Key, c.New) {
+					continue
+				}
+				return nil, fmt.Errorf("cannot write %s/%s/%s/%s: section is missing", FilePersisted, inner, c.Section, c.Key)
 			}
 		}
 		data, err := p.Bytes()
