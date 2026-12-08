@@ -58,15 +58,20 @@
       node.hidden = true;
       node.textContent = "";
       node.classList.remove("is-error");
+      node.classList.remove("is-warning");
       return;
     }
     node.hidden = false;
     node.textContent = t(status.key, status.vars);
     node.classList.toggle("is-error", !!status.isError);
+    node.classList.toggle("is-warning", !!status.isWarning);
   }
 
   function setStatus(key, vars, isError) {
-    status = key ? { key, vars, isError } : null;
+    // The gallery being unreachable while bundled samples still render is a
+    // warning, not an error; the red danger color is reserved for real failures.
+    const warning = key === "upload.unavailable";
+    status = key ? { key, vars, isError: isError && !warning, isWarning: warning } : null;
     paintStatus();
   }
 

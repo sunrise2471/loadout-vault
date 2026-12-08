@@ -281,7 +281,7 @@ body {
 .action-notice {
   padding: 8px 10px;
   border-left: 3px solid var(--accent);
-  border-radius: var(--r8);
+  border-radius: 2px;
   background: var(--surface);
   color: var(--ink-2);
 }
@@ -504,7 +504,7 @@ body {
 input[type="text"] {
   height: 32px;
   padding: 0 10px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   border-radius: var(--r8);
   background: var(--surface);
   color: var(--ink);
@@ -739,7 +739,7 @@ input[type="text"]:focus-visible {
   min-width: 0;
   height: 32px;
   padding: 0 8px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   background: var(--bg);
   color: var(--ink);

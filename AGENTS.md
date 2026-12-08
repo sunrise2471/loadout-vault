@@ -14,6 +14,7 @@ Windows 小工具：英雄联盟（国服优先）设置快照、分类迁移与
 ## 特有坑（别踩）
 
 - 设置分两层：**服务端按账号**（`PersistedSettings.json` 是缓存，`SettingsToPersist.json` 定义上云范围）+ **本地硬件项**（`game.cfg` 的 `Height/Width/WindowMode/WaitForVerticalSync/FrameCapType`，不上云）。实测本地文件在重启/换号后优先，跨账号无锁还原已通过（见下）。
+- **按英雄施法方式**只存在 `PersistedSettings.json` 的 `Input.ini / Quickbinds.<Champion>`（`evt...smart` = 0/1），`input.ini` 里没有；目标缺 section 时按源 section 名创建（仅 14 个 smart 键、同 `CfgVersion`），其他缺 section 仍跳过。26.8 起官方还有按英雄完整键位（训练模式内设置），其 section 命名/存储尚未验证；本版只处理 `Quickbinds.<Champion>`，不要声称支持完整键位。
 - `GameMouseSpeed` 存的是 **0–20 档位**，游戏内滑块是 0–100、步进 5（文件值 ×5 = 界面值；默认 10 = 50）。别把它当百分比直接写，30 这种越界值会出问题。
 - **键帽与刻度尺只画真实值**：`input.ini` 的值只在完整匹配 `[...]` 序列时画键帽（`frontend/dist/keycaps.js` 与 `site/keycaps.js` 两份实现，解析规则要一致）；三个滑块键（`GameMouseSpeed` ×5、`DynamicCameraSpeed`/`KeyboardScrollSpeed` ×100）的刻度尺只画 `update`/`add` 的键，保留或跳过的键不能显示成待写；缺值画空轨 +「—」，不要落成 0。`keycaps.css` 必须排在 `theme.css` 之后加载。
 - **彩蛋 B 不得抢点击**：`frontend/dist/easteregg.js` 与 `site/easteregg.js` 必须逐字节一致；落点用 `pickSpot` 与**控件、文字（按文本节点逐行）、图片**三类 rect 做外扩 18px 的矩形避让，无空位就不出现；弹层打开、页面不可见或客户端 `body[data-lv-busy]` 时不出；任何点击/按键/滚动/滚轮/触摸/窗口变化都先收起字母（`contains` 只对 Node 调用，`resize` 的 target 是 window）；覆盖层只留一个关闭按钮，Tab/Esc 不得逃逸；视觉是 44×44 触控区内的 28×32 镂空 B，不要退回字体字符。

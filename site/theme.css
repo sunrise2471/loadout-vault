@@ -1,7 +1,8 @@
 /* Loadout gallery theme — layered over styles.css.
    Neutral ink surfaces, one gold accent on the primary action and the ruler
-   cursor, Cinzel only for the page title. The richness lives in the snapshot
-   card: real bindings drawn as keycaps and the three sliders drawn as rulers. */
+   cursor, Cinzel only for the wordmark and the hero quote. The richness lives
+   in the snapshot card: real bindings drawn as keycaps and the three sliders
+   drawn as rulers. */
 
 @font-face {
   font-family: "Cinzel";
@@ -27,7 +28,7 @@
   --muted: #8E9AA8;
   --border: rgba(237, 230, 214, 0.10);
   --border-strong: rgba(237, 230, 214, 0.20);
-  --control-border: rgba(200, 170, 110, 0.30);
+  --control-border: rgba(237, 230, 214, 0.38);
   --accent: #C8AA6E;
   --accent-hover: #E4CB93;
   --accent-tint: rgba(200, 170, 110, 0.12);
@@ -167,7 +168,7 @@ body { background: var(--bg); }
 .role-chip {
   height: 32px;
   border-radius: 3px;
-  border-color: var(--border-strong);
+  border-color: var(--control-border);
   background: var(--surface-3);
 }
 .role-chip:hover { border-color: var(--accent-border); color: var(--ink); }
@@ -224,7 +225,7 @@ body { background: var(--bg); }
   background: var(--surface);
   box-shadow: 0 24px 56px var(--panel-shadow);
 }
-.detail-head h2 { font-family: var(--display); font-weight: 600; color: #F2E9D8; }
+.detail-head h2 { font-family: var(--sans); font-weight: 600; color: #F2E9D8; }
 .summary-cell {
   border-radius: 3px;
   border-color: var(--hairline);
@@ -251,6 +252,7 @@ body { background: var(--bg); }
 }
 
 .upload-progress { margin: 10px 0 0; font-size: 12px; color: var(--ink-2); }
+.upload-status.is-warning { color: var(--accent); }
 
 @media (max-width: 480px) {
   /* the language select and upload button leave too little room for the
@@ -322,7 +324,6 @@ body { background: var(--bg); }
   pointer-events: none;
 }
 .hero-card::after,
-.card::before,
 .panel::before {
   content: "";
   position: absolute;
@@ -381,7 +382,7 @@ body { background: var(--bg); }
 }
 .grid-title {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: 18px;
   font-weight: 600;
   letter-spacing: 0;
@@ -392,17 +393,7 @@ body { background: var(--bg); }
   font: 11px/1.4 var(--mono);
   color: var(--muted);
 }
-.grid-head .count::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-right: 8px;
-  background: var(--accent-border);
-  transform: rotate(45deg);
-  vertical-align: 1px;
-}
-.grid-head .count:empty::before { display: none; }
+.grid-head .count:empty { display: none; }
 
 /* cards are inventory plates: a stamp, a frame, one leading number */
 .grid { counter-reset: plate; }

@@ -262,6 +262,11 @@ func mergePersisted(plan *Plan, src, tgt *PersistedSettings, opts Options) {
 			plan.add(file, SettingEntry{Section: e.Section, Key: e.Key, Value: e.Value}, old, ActionUpdate, "")
 		case !plan.AdditionsAllowed:
 			plan.add(file, SettingEntry{Section: e.Section, Key: e.Key, Value: e.Value}, "", ActionSkipVersion, plan.versionReason())
+		case !tgt.HasSection(e.File, e.Section) && tgt.HasFile(e.File) && isChampionQuickbindEntry(e):
+			// A champion's sparse cast-mode section is safe to create: the game
+			// writes exactly this shape, and only the 14 smart keys with 0/1 are
+			// accepted. Other missing sections stay skipped.
+			plan.add(file, SettingEntry{Section: e.Section, Key: e.Key, Value: e.Value}, "", ActionAdd, "")
 		case !tgt.HasSection(e.File, e.Section):
 			plan.add(file, SettingEntry{Section: e.Section, Key: e.Key, Value: e.Value}, "", ActionSkipSection, "target section is missing")
 		default:

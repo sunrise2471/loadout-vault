@@ -185,6 +185,12 @@ func (p *PersistedSettings) Entries() []PersistedEntry {
 	return out
 }
 
+// HasFile reports whether the document contains a file entry with this name.
+func (p *PersistedSettings) HasFile(file string) bool {
+	_, ok := p.findFile(file)
+	return ok
+}
+
 func (p *PersistedSettings) HasSection(file, section string) bool {
 	files, _ := p.doc["files"].([]any)
 	for _, rawFile := range files {
@@ -213,6 +219,34 @@ func (p *PersistedSettings) Add(file, section, key, value string) bool {
 	settings, _ := sec["settings"].([]any)
 	sec["settings"] = append(settings, map[string]any{"name": key, "value": value})
 	return true
+}
+
+// EnsureSection appends an empty section to an existing file entry. The caller
+// validates the section name; this only refuses a missing file or a duplicate
+// section. It exists for the champion quickbind sections the game itself
+// creates, which are safe to add from a snapshot with the exact same shape.
+func (p *PersistedSettings) EnsureSection(file, section string) bool {
+	f, ok := p.findFile(file)
+	if !ok || p.HasSection(file, section) {
+		return false
+	}
+	sections, _ := f["sections"].([]any)
+	f["sections"] = append(sections, map[string]any{
+		"name":     section,
+		"settings": []any{},
+	})
+	return true
+}
+
+func (p *PersistedSettings) findFile(name string) (map[string]any, bool) {
+	files, _ := p.doc["files"].([]any)
+	for _, rawFile := range files {
+		f, ok := rawFile.(map[string]any)
+		if ok && f["name"] == name {
+			return f, true
+		}
+	}
+	return nil, false
 }
 
 func (p *PersistedSettings) findSection(file, section string) (map[string]any, bool) {
