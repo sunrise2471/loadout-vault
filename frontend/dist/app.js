@@ -733,7 +733,7 @@
     if (platform) parts.push(platform);
     parts.push(formatVersion(install.cfgVersion));
     if (currentAccount) parts.push(currentAccount);
-    els.installText.textContent = parts.join(" · ");
+    els.installText.textContent = parts.join(" / ");
     els.installText.title = els.installText.textContent;
     renderClientLamp();
   }
@@ -1330,7 +1330,7 @@
     if (refresh) parts.push(`${refresh}Hz`);
     if (scale) parts.push(`${scale}%`);
     if (!parts.length) return "";
-    return t("plan.desktop", { parts: parts.join(" · ") });
+    return t("plan.desktop", { parts: parts.join(" / ") });
   }
 
   function roleLabel(role) {
@@ -1490,7 +1490,7 @@
   }
 
   function schemaChangeCode(change) {
-    return [change.file, change.group, change.section, change.key].filter(Boolean).join(" · ");
+    return [change.file, change.group, change.section, change.key].filter(Boolean).join(" / ");
   }
 
   function renderSchemaCounts(target, diff) {
@@ -1592,7 +1592,7 @@
       t("schema.files", { count: totals.files }),
       t("schema.sections", { count: totals.sections }),
       t("schema.keys", { count: totals.keys }),
-    ].join(" · ");
+    ].join(" / ");
 
     if (report.baselineCreated) {
       els.schemaBaseline.textContent = t("schema.baselineCreated");
@@ -1601,7 +1601,7 @@
         t("schema.baseline"),
         t("schema.version", { version: formatVersion(report.baseline.version) }),
         report.baseline.acceptedAt || "",
-      ].filter(Boolean).join(" · ");
+      ].filter(Boolean).join(" / ");
     } else {
       els.schemaBaseline.textContent = t("schema.noBaseline");
     }
@@ -1750,20 +1750,20 @@
       if (feelBits.length) {
         feel = document.createElement("span");
         feel.className = "snapshot-feel";
-        feel.textContent = feelBits.join(" · ");
+        feel.textContent = feelBits.join(" / ");
       }
 
       const meta = document.createElement("span");
       meta.className = "snapshot-meta";
       if (invalid) {
         meta.textContent = snapshot.loadError
-          ? `${t("snapshot.invalid")} · ${localizeError(snapshot.loadError)}`
+          ? `${t("snapshot.invalid")} / ${localizeError(snapshot.loadError)}`
           : t("snapshot.invalid");
       } else {
         const accountOrVersion = snapshot.account && snapshot.account !== snapshot.name
           ? snapshot.account
           : formatVersion(snapshot.cfgVersion);
-        meta.textContent = `${snapshot.createdAt} · ${accountOrVersion}`;
+        meta.textContent = `${snapshot.createdAt} / ${accountOrVersion}`;
       }
       meta.title = meta.textContent;
 
@@ -1900,6 +1900,20 @@
     updateControls();
   }
 
+  // Meta reads as a row of short facts, not one dot-joined string. Each item
+  // keeps its own line when the row wraps, and the hairline separators come
+  // from CSS so the text itself stays clean.
+  function renderMeta(el, parts) {
+    el.textContent = "";
+    for (const part of parts.filter(Boolean)) {
+      const item = document.createElement("span");
+      item.className = "meta-item";
+      item.textContent = part;
+      item.title = part;
+      el.append(item);
+    }
+  }
+
   function renderPlan(plan) {
     showDetail();
     renderLock(install ? install.locked : plan.install.locked);
@@ -1910,10 +1924,10 @@
     const meta = [plan.snapshot.createdAt];
     if (plan.snapshot.platformName) meta.push(platformLabel(plan.snapshot.platform, plan.snapshot.platformName));
     if (plan.snapshot.account && plan.snapshot.account !== plan.snapshot.name) meta.push(plan.snapshot.account);
-    const versionTail = `${t("plan.version", { version: formatVersion(plan.snapshot.cfgVersion) })} · ${t(countKey("plan.files", plan.snapshot.fileCount), { count: plan.snapshot.fileCount })}`
-      .replace(/ /g, "\u00a0");
-    meta.push(plan.snapshot.resolution, versionTail);
-    els.snapshotMeta.textContent = meta.filter(Boolean).join(" · ");
+    meta.push(plan.snapshot.resolution);
+    if (plan.snapshot.cfgVersion) meta.push(t("plan.version", { version: formatVersion(plan.snapshot.cfgVersion) }));
+    meta.push(t(countKey("plan.files", plan.snapshot.fileCount), { count: plan.snapshot.fileCount }));
+    renderMeta(els.snapshotMeta, meta);
     const feel = [];
     if (plan.snapshot.role) feel.push(roleLabel(plan.snapshot.role));
     if (plan.snapshot.dpi) feel.push(`${plan.snapshot.dpi} DPI`);
@@ -1921,7 +1935,7 @@
     if (plan.snapshot.mouse) feel.push(plan.snapshot.mouse);
     const desktop = desktopParts(plan.snapshot);
     if (desktop) feel.push(desktop);
-    els.snapshotFeel.textContent = feel.join(" · ");
+    renderMeta(els.snapshotFeel, feel);
     els.snapshotFeel.hidden = feel.length === 0;
     renderShareState(plan.snapshot);
 
@@ -1998,6 +2012,15 @@
       els.diff.append(p);
       return;
     }
+    const head = document.createElement("div");
+    head.className = "row diff-head";
+    head.setAttribute("aria-hidden", "true");
+    for (const label of ["", t("plan.diffKey"), t("plan.diffLocal"), "", t("plan.diffSnapshot")]) {
+      const cell = document.createElement("span");
+      cell.textContent = label;
+      head.append(cell);
+    }
+    els.diff.append(head);
     for (const [file, fileChanges] of groups) {
       const group = document.createElement("section");
       group.className = "diff-group";
@@ -2058,9 +2081,9 @@
       } else if (isKeep) {
         note.textContent = change.new === change.source
           ? change.new
-          : `${change.new} · ${t("plan.snapshotTag", { value: change.source })}`;
+          : `${change.new} / ${t("plan.snapshotTag", { value: change.source })}`;
       } else {
-        note.textContent = `${t("plan.snapshotValue", { value: change.source || "—" })} · ${reasonText(change.reason)}`;
+        note.textContent = `${t("plan.snapshotValue", { value: change.source || "—" })} / ${reasonText(change.reason)}`;
       }
       note.title = note.textContent;
       row.append(note);
@@ -2125,8 +2148,8 @@
       // A detected install whose details cannot be read stays visible, with the
       // read error rendered here, but cannot be selected.
       title.textContent = failed
-        ? `${region} · ${t("install.cannotRead")}`
-        : `${region} · ${formatVersion(option.cfgVersion)}`;
+        ? `${region} / ${t("install.cannotRead")}`
+        : `${region} / ${formatVersion(option.cfgVersion)}`;
       const path = document.createElement("span");
       path.className = "install-choice-path";
       path.textContent = option.configDir;
