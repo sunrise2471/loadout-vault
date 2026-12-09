@@ -61,10 +61,12 @@
     activeProfile = profile;
     const kind = profile.source === "community" ? t("detail.community") : t("detail.sample");
     $("detailTitle").textContent = displayTitle(profile);
-    const metaParts = [
+    const primary = [
       kind,
       regionLabel(profile.region),
       platformLabel(platformKey(profile), profile.platformName),
+    ].filter(Boolean);
+    const secondary = [
       profile.resolution,
       profile.dpi ? `${profile.dpi} DPI` : "",
       profile.osPointerSpeed ? t("card.pointer", { notch: pointerNotch(profile.osPointerSpeed) }) : "",
@@ -73,8 +75,23 @@
     ].filter(Boolean);
     const detailMeta = $("detailMeta");
     detailMeta.textContent = "";
-    detailMeta.append(roleTag(profile.role));
-    detailMeta.append(document.createTextNode(` · ${metaParts.join(" · ")}`));
+    const primaryRow = el("span", "meta-row");
+    primaryRow.append(roleTag(profile.role));
+    for (const part of primary) {
+      const item = el("span", "meta-item", part);
+      item.title = part;
+      primaryRow.append(item);
+    }
+    detailMeta.append(primaryRow);
+    if (secondary.length) {
+      const secondaryRow = el("span", "meta-row");
+      for (const part of secondary) {
+        const item = el("span", "meta-item", part);
+        item.title = part;
+        secondaryRow.append(item);
+      }
+      detailMeta.append(secondaryRow);
+    }
     renderSampleNote(profile);
     const summary = profile.summary || {};
     // The three in-game sliders get the ruler treatment; the rest stay cells.
@@ -93,7 +110,7 @@
       : "";
     const desktop = desktopParts(profile);
     if (desktop) {
-      const cell = summaryCell([desktop, pointer].filter(Boolean).join(" · "), t("detail.reference"));
+      const cell = summaryCell([desktop, pointer].filter(Boolean).join(" / "), t("detail.reference"));
       cell.classList.add("summary-cell-wide");
       grid.append(cell);
     } else if (pointer) {

@@ -99,8 +99,42 @@ body { background: var(--bg); }
 .title-row h2 .role-mark { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
 .link-quiet { color: var(--muted); }
 .link-quiet:hover { color: var(--accent-hover); }
-.meta { color: var(--muted); }
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  color: var(--muted);
+}
+.meta-item {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta-item + .meta-item::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 1px;
+  height: 10px;
+  background: var(--hairline);
+  transform: translateY(-50%);
+}
 .feel-line { color: var(--ink-2); }
+.meta-line #versionNote:not(:empty)::before,
+.meta-line #lockText:not(:empty)::before,
+.meta-line #lockText:not(:empty) + #lockBtn::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  margin: 0 8px;
+  background: var(--border-strong);
+  vertical-align: -1px;
+}
 
 /* buttons */
 .btn { border-radius: 2px; background: #0C1522; border-color: var(--control-border); }
@@ -417,7 +451,27 @@ body { background: var(--bg); }
 .summary .label { color: var(--muted); }
 
 /* rows get a quiet hover; the ruler and keycaps carry the signature */
-.diff-group h3 { padding-left: 0; }
+.diff { max-width: 980px; }
+.diff-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 32px;
+  padding: 5px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font: 11px/1.4 var(--mono);
+  color: var(--muted);
+}
+.diff-head span:nth-child(3) { text-align: right; }
+.diff-group h3 {
+  position: sticky;
+  top: 32px;
+  z-index: 1;
+  padding-left: 0;
+  background: var(--bg);
+}
+.row-write .key { color: var(--ink); }
 .row { transition: background-color 120ms ease; }
 .row:hover { background: var(--row-hover-soft); }
 

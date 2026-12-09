@@ -188,7 +188,7 @@
   function platformTag(profile) {
     const region = canonicalRegion(profile.region);
     const platform = platformKey(profile) === "unknown" ? "" : platformLabel(platformKey(profile), profile.platformName);
-    return el("span", "tag", platform ? `${regionLabel(region)} · ${platform}` : regionLabel(region));
+    return el("span", "tag", platform ? `${regionLabel(region)} / ${platform}` : regionLabel(region));
   }
 
   function displayTitle(profile) {
@@ -211,7 +211,7 @@
     if (refresh) parts.push(`${refresh}Hz`);
     if (scale) parts.push(`${scale}%`);
     if (!parts.length) return "";
-    return t("card.desktop", { parts: parts.join(" · ") });
+    return t("card.desktop", { parts: parts.join(" / ") });
   }
 
   function fillSelect(select, groups, selected) {
@@ -269,7 +269,7 @@
       profile.dpi ? `${profile.dpi} DPI` : "",
       profile.osPointerSpeed ? t("card.pointer", { notch: pointerNotch(profile.osPointerSpeed) }) : "",
     ].filter(Boolean);
-    const meta = el("span", "card-meta", metaParts.join(" · "));
+    const meta = el("span", "card-meta", metaParts.join(" / "));
     const stats = el("span", "card-stats");
     const items = [
       [Number.isFinite(summary.mouseSpeed) ? summary.mouseSpeed + cacheMark(summary, "mouseSpeed") : "—", t("card.mouse")],
@@ -327,7 +327,7 @@
       profile.osPointerSpeed ? t("card.pointer", { notch: pointerNotch(profile.osPointerSpeed) }) : "",
       profile.cfgVersion ? t("card.client", { version: profile.cfgVersion }) : "",
     ].filter(Boolean);
-    card.append(el("p", "hero-card-meta", bits.join(" · ")));
+    card.append(el("p", "hero-card-meta", bits.join(" / ")));
     card.hidden = false;
   }
 
