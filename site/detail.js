@@ -104,12 +104,16 @@
     if (profile.osPointerSpeed) {
       grid.append(summaryCell(`${pointerNotch(profile.osPointerSpeed)}/11`, t("detail.pointer")));
     }
-    // Refresh rate and Windows scaling have no other home in the modal; the
-    // resolution is already its own cell, so this one carries only the rest.
+    // The display the snapshot was taken on: its own resolution, refresh rate
+    // and Windows scaling. The monitor resolution is not the game resolution
+    // above (windowed mode differs), so it stays in this cell.
     const desktop = profile.desktop || {};
+    const desktopBits = [];
+    if (Number(desktop.width) && Number(desktop.height)) {
+      desktopBits.push(`${Number(desktop.width)}×${Number(desktop.height)}`);
+    }
     const refresh = Number(desktop.refreshHz) || 0;
     const scale = Number(desktop.scalePercent) || 0;
-    const desktopBits = [];
     if (refresh) desktopBits.push(`${refresh}Hz`);
     if (scale) desktopBits.push(`${scale}%`);
     if (desktopBits.length) grid.append(summaryCell(desktopBits.join(" / "), t("detail.desktopEnv")));
