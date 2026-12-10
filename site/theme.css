@@ -77,6 +77,10 @@ body { background: var(--bg); }
 .hero h1.hero-quote {
   font-family: var(--display);
   font-weight: 600;
+  /* CJK fallbacks (SimSun and friends) have no 600, and a synthetic bold
+     smears their strokes at this size. Cinzel is declared 400-900, so its
+     glyphs are unaffected. */
+  font-synthesis: none;
   font-size: clamp(36px, 5.2vw, 56px);
   line-height: 1.12;
   letter-spacing: -0.01em;
@@ -105,7 +109,7 @@ body { background: var(--bg); }
 .hero-head-text { min-width: 0; }
 .hero-kicker {
   margin: 0 0 1px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--muted);
@@ -211,6 +215,11 @@ body { background: var(--bg); }
 
 /* buttons */
 .btn { border-radius: 3px; background: #0C1522; border-color: var(--control-border); }
+/* .btn-quiet has to outrank the .btn background above, otherwise a secondary
+   action renders with the same weight as the primary one. */
+.btn.btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn.btn-quiet:hover { background: var(--surface-2); color: var(--ink); }
+.btn:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px); }
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -256,7 +265,10 @@ body { background: var(--bg); }
   border-color: var(--hairline);
   background: var(--surface-3);
 }
-.summary-cell .stat-value { font-family: var(--mono); font-size: 17px; color: var(--ink); }
+/* Sans, not mono: mono families carry no CJK, so 左键 would fall back to a
+   different family and read at another weight beside the figures. Numbers keep
+   tabular figures from .stat-value. */
+.summary-cell .stat-value { font-family: var(--sans); font-size: 17px; color: var(--ink); }
 .full-settings summary { color: var(--accent); }
 .close { border-radius: 3px; }
 
@@ -277,7 +289,7 @@ body { background: var(--bg); }
 }
 
 .upload-progress { margin: 10px 0 0; font-size: 12px; color: var(--ink-2); }
-.upload-status.is-warning { color: var(--accent); }
+.upload-status.is-warning { color: var(--ink); }
 
 @media (max-width: 480px) {
   /* the language select and upload button leave too little room for the
@@ -311,19 +323,15 @@ body { background: var(--bg); }
   box-sizing: content-box;
 }
 
-/* the quote gets a loading-screen rule above it instead of an eyebrow */
-.hero-copy { position: relative; }
-.hero-copy::before {
-  content: "";
-  display: block;
-  width: 46px;
-  height: 1px;
-  margin: 0 0 22px;
-  background: linear-gradient(90deg, var(--accent), transparent);
+/* a factual docket line above the quote names what the page is; .hero-kicker
+   is the separate small label inside the snapshot card */
+.hero-eyebrow {
+  margin: 0 0 18px;
+  font-size: 12px;
+  color: var(--muted);
 }
 .quote-by {
   margin-top: 14px;
-  font-family: var(--mono);
   font-size: 11px;
   color: var(--accent);
 }
@@ -369,7 +377,7 @@ body { background: var(--bg); }
   content: "01";
   margin-left: auto;
   align-self: flex-start;
-  font: 10px/1 var(--mono);
+  font: 11px/1 var(--mono);
   color: var(--muted);
 }
 
@@ -432,7 +440,7 @@ body { background: var(--bg); }
   position: absolute;
   top: 12px;
   right: 14px;
-  font: 10px/1 var(--mono);
+  font: 11px/1 var(--mono);
   color: var(--muted);
   opacity: 0.75;
 }
@@ -448,10 +456,14 @@ body { background: var(--bg); }
   font-weight: 500;
   color: var(--ink-2);
 }
-.card .card-stats .stat-label { font-size: 10px; }
+.card .card-stats .stat-label { font-size: 11px; }
 
 /* angular controls, quiet bevels */
 .role-chip { border-radius: 2px; }
+/* Pressing an already-selected chip must not flash it back to the unselected
+   surface; [aria-pressed="true"] and :active have the same specificity. */
+.role-chip:active:not([aria-pressed="true"]) { background: var(--surface-2); }
+.card:active { transform: translateY(1px); }
 .role-chip:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--accent);
@@ -472,15 +484,37 @@ body { background: var(--bg); }
 }
 .summary-cell { border-radius: 2px; }
 .close { border-radius: 2px; }
-.footer-credit { font-size: 11px; color: var(--muted); opacity: 0.75; }
+/* the disclosure marker is a drawn triangle, so it stays on the same geometry
+   as the rest of the chrome instead of a font glyph. The summary keeps its
+   default display on purpose: display:flex on <summary> breaks the tap target
+   in older Safari. */
+.full-settings summary,
+.upload-revoke summary { list-style: none; }
+.full-settings summary::-webkit-details-marker,
+.upload-revoke summary::-webkit-details-marker { display: none; }
+.full-settings summary::before,
+.upload-revoke summary::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: 8px;
+  vertical-align: 1px;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 120ms ease;
+}
+details[open] > summary::before { transform: rotate(90deg); }
+.full-settings summary:focus-visible,
+.upload-revoke summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.footer-credit { font-size: 11px; color: var(--muted); }
 
 @media (max-width: 860px) {
-  .hero-copy::before { margin-bottom: 18px; }
   .grid-head { padding-top: 16px; }
 }
 
 @media (max-width: 640px) {
-  .hero-copy::before { margin-bottom: 16px; }
   .grid-head { flex-wrap: wrap; gap: 6px; }
   .grid-title { font-size: 16px; }
   .card::after { top: 10px; right: 12px; }

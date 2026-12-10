@@ -200,20 +200,6 @@
     return profile.title || t("detail.unknown");
   }
 
-  function desktopParts(profile) {
-    const desktop = profile.desktop || {};
-    const resolution = profile.desktopResolution
-      || (desktop.width && desktop.height ? `${desktop.width}x${desktop.height}` : "");
-    const refresh = Number(profile.desktopRefresh || desktop.refreshHz || 0);
-    const scale = Number(profile.desktopScale || desktop.scalePercent || 0);
-    const parts = [];
-    if (resolution) parts.push(resolution);
-    if (refresh) parts.push(`${refresh}Hz`);
-    if (scale) parts.push(`${scale}%`);
-    if (!parts.length) return "";
-    return t("card.desktop", { parts: parts.join(" / ") });
-  }
-
   function fillSelect(select, groups, selected) {
     const current = selected !== undefined ? selected : select.value;
     select.textContent = "";
@@ -271,10 +257,11 @@
     ].filter(Boolean);
     const meta = el("span", "card-meta", metaParts.join(" / "));
     const stats = el("span", "card-stats");
+    // Sliders are 0-100 positions like the rulers; no percent sign.
     const items = [
       [Number.isFinite(summary.mouseSpeed) ? summary.mouseSpeed + cacheMark(summary, "mouseSpeed") : "—", t("card.mouse")],
-      [Number.isFinite(summary.cameraSpeed) ? summary.cameraSpeed + "%" + cacheMark(summary, "cameraSpeed") : "—", t("card.camera")],
-      [Number.isFinite(summary.keyboardCamera) ? summary.keyboardCamera + "%" + cacheMark(summary, "keyboardCamera") : "—", t("card.keyboard")],
+      [Number.isFinite(summary.cameraSpeed) ? summary.cameraSpeed + cacheMark(summary, "cameraSpeed") : "—", t("card.camera")],
+      [Number.isFinite(summary.keyboardCamera) ? summary.keyboardCamera + cacheMark(summary, "keyboardCamera") : "—", t("card.keyboard")],
     ];
     for (const [value, label] of items) {
       const cell = el("span");
@@ -395,9 +382,6 @@
       mouse: snapshot.mouse || "",
       osPointerSpeed: snapshot.osPointerSpeed || 0,
       desktop: snapshot.desktop || null,
-      desktopResolution: snapshot.desktopResolution || "",
-      desktopRefresh: snapshot.desktopRefresh || 0,
-      desktopScale: snapshot.desktopScale || 0,
       cfgVersion: snapshot.cfgVersion || "",
       summary: snapshot.summary || {},
       settings: {},
@@ -492,7 +476,6 @@
     platformKey,
     platformLabel,
     displayTitle,
-    desktopParts,
     fillSelect,
     card,
     paintHero,

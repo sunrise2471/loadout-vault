@@ -57,8 +57,10 @@
             <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
             <span data-i18n="sidebar.new">新建快照</span>
           </button>
-          <button id="importBtn" class="btn btn-quiet" type="button" data-i18n="sidebar.import">导入快照</button>
-          <button id="linkImportBtn" class="btn btn-quiet" type="button" data-i18n="sidebar.linkImport">从链接导入</button>
+          <div class="sidebar-secondary">
+            <button id="importBtn" class="btn btn-quiet" type="button" data-i18n="sidebar.import">导入快照</button>
+            <button id="linkImportBtn" class="btn btn-quiet" type="button" data-i18n="sidebar.linkImport">从链接导入</button>
+          </div>
         </div>
         <div id="snapshotList" class="snapshot-list" role="group" data-i18n-aria-label="sidebar.listLabel" aria-label="设置快照"></div>
       </aside>
@@ -107,7 +109,10 @@
           </div>
 
           <p class="hint meta-line">
-            <span data-i18n="detail.hardwareNote">分辨率、窗口模式、帧率上限与画质默认保留本机</span><span id="versionNote"></span><span id="lockText"></span><button id="lockBtn" class="link-btn" type="button" data-i18n="detail.lock">锁定设置</button>
+            <span data-i18n="detail.hardwareNote">分辨率、窗口模式、帧率上限与画质默认保留本机</span><span id="versionNote"></span>
+          </p>
+          <p class="hint meta-line">
+            <span id="lockText"></span><button id="lockBtn" class="link-btn" type="button" data-i18n="detail.lock">锁定设置</button>
           </p>
           <p id="clientHint" class="hint" hidden></p>
           <p id="actionNotice" class="status-line action-notice" role="status" hidden></p>

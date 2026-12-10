@@ -124,20 +124,14 @@ body { background: var(--bg); }
   transform: translateY(-50%);
 }
 .feel-line { color: var(--ink-2); }
-.meta-line #versionNote:not(:empty)::before,
-.meta-line #lockText:not(:empty)::before,
-.meta-line #lockText:not(:empty) + #lockBtn::before {
-  content: "";
-  display: inline-block;
-  width: 1px;
-  height: 10px;
-  margin: 0 8px;
-  background: var(--border-strong);
-  vertical-align: -1px;
-}
 
 /* buttons */
 .btn { border-radius: 2px; background: #0C1522; border-color: var(--control-border); }
+/* .btn-quiet must outrank the .btn background above, otherwise the two import
+   actions render as heavy as 新建快照. */
+.btn.btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn.btn-quiet:hover { background: var(--row-hover); color: var(--ink); }
+.btn:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px); }
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -474,6 +468,7 @@ body { background: var(--bg); }
 .row-write .key { color: var(--ink); }
 .row { transition: background-color 120ms ease; }
 .row:hover { background: var(--row-hover-soft); }
+.snapshot-row:active { background: var(--selected); }
 
 /* sliders become a four-point rune path */
 .guide-dots { position: relative; gap: 14px; align-items: center; }

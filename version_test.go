@@ -80,4 +80,18 @@ func TestVersionResourcesMatchAppVersion(t *testing.T) {
 	if !strings.Contains(string(changelog), "## "+appVersion+" ") {
 		t.Errorf("CHANGELOG.md has no %q release section", "## "+appVersion)
 	}
+
+	// The browser preview mock reports a version of its own. It drifted once in
+	// 0.5.3 (stayed on 0.5.2 while everything else moved), so pin it here.
+	preview, err := os.ReadFile("frontend/dist/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	match = regexp.MustCompile(`(?m)^\s*const PREVIEW_APP_VERSION = "([^"]+)";`).FindSubmatch(preview)
+	if match == nil {
+		t.Fatal("frontend/dist/app.js: PREVIEW_APP_VERSION not found")
+	}
+	if got := string(match[1]); got != appVersion {
+		t.Errorf("frontend/dist/app.js PREVIEW_APP_VERSION = %q, want %q", got, appVersion)
+	}
 }
