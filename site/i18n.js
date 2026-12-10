@@ -33,7 +33,6 @@
       filters: {
         label: "筛选",
         search: "搜索",
-        searchLabel: "搜索配置",
         searchPlaceholder: "标题、大区或位置",
         region: "区服",
         platform: "大区",
@@ -98,7 +97,6 @@
         keyboard: "键盘镜头",
         pointer: "桌面指针 {notch}/11",
         client: "客户端 {version}",
-        desktop: "桌面 {parts}",
       },
       detail: {
         sample: "示例",
@@ -112,7 +110,7 @@
         dpi: "鼠标 DPI",
         pointer: "桌面指针速度",
         client: "客户端 {version}",
-        reference: "参考档案",
+        desktopEnv: "桌面环境",
         fileValues: "以下为文件原值；游戏内鼠标速度 = GameMouseSpeed × 5。",
         uploadOnly: "上传的快照不在此展示完整键值；下载 .lvs 并在客户端导入后可查看。",
         settingsLoading: "正在读取快照设置…",
@@ -200,7 +198,6 @@
       filters: {
         label: "Filters",
         search: "Search",
-        searchLabel: "Search snapshots",
         searchPlaceholder: "Title, server or role",
         region: "Region",
         platform: "Server",
@@ -265,7 +262,6 @@
         keyboard: "Keyboard camera",
         pointer: "Desktop pointer {notch}/11",
         client: "Client {version}",
-        desktop: "Desktop {parts}",
       },
       detail: {
         sample: "Sample",
@@ -279,7 +275,7 @@
         dpi: "Mouse DPI",
         pointer: "Desktop pointer",
         client: "Client {version}",
-        reference: "Reference",
+        desktopEnv: "Desktop",
         fileValues: "Raw file values. In-game mouse speed = GameMouseSpeed × 5.",
         uploadOnly: "Uploaded snapshots don't expose every key here; download the .lvs and import it in the app to inspect it.",
         settingsLoading: "Loading snapshot settings…",

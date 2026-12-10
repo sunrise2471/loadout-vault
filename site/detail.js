@@ -39,7 +39,7 @@
     if (profile.source !== "sample") return;
     const note = el("p", "detail-sample-note", t("detail.sampleNote"));
     note.id = "detailSampleNote";
-    const head = document.querySelector(".detail-head");
+    const head = $("detail").querySelector(".detail-head");
     if (head) head.after(note);
   }
 
@@ -104,6 +104,15 @@
     if (profile.osPointerSpeed) {
       grid.append(summaryCell(`${pointerNotch(profile.osPointerSpeed)}/11`, t("detail.pointer")));
     }
+    // Refresh rate and Windows scaling have no other home in the modal; the
+    // resolution is already its own cell, so this one carries only the rest.
+    const desktop = profile.desktop || {};
+    const refresh = Number(desktop.refreshHz) || 0;
+    const scale = Number(desktop.scalePercent) || 0;
+    const desktopBits = [];
+    if (refresh) desktopBits.push(`${refresh}Hz`);
+    if (scale) desktopBits.push(`${scale}%`);
+    if (desktopBits.length) grid.append(summaryCell(desktopBits.join(" / "), t("detail.desktopEnv")));
     renderFullSettings(profile);
     const details = document.querySelector(".full-settings");
     if (details) details.hidden = false;

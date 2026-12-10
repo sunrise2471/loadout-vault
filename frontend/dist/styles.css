@@ -136,7 +136,7 @@ body {
   font-weight: 600;
   color: var(--ink-2);
 }
-.sidebar-head .btn { width: 100%; justify-content: center; }
+.sidebar-head > .btn { width: 100%; justify-content: center; }
 .sidebar-secondary { display: flex; gap: 8px; }
 .sidebar-secondary .btn { width: auto; flex: 1 1 0; min-width: 0; padding: 0 8px; }
 .snapshot-list {

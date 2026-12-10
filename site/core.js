@@ -200,20 +200,6 @@
     return profile.title || t("detail.unknown");
   }
 
-  function desktopParts(profile) {
-    const desktop = profile.desktop || {};
-    const resolution = profile.desktopResolution
-      || (desktop.width && desktop.height ? `${desktop.width}x${desktop.height}` : "");
-    const refresh = Number(profile.desktopRefresh || desktop.refreshHz || 0);
-    const scale = Number(profile.desktopScale || desktop.scalePercent || 0);
-    const parts = [];
-    if (resolution) parts.push(resolution);
-    if (refresh) parts.push(`${refresh}Hz`);
-    if (scale) parts.push(`${scale}%`);
-    if (!parts.length) return "";
-    return t("card.desktop", { parts: parts.join(" / ") });
-  }
-
   function fillSelect(select, groups, selected) {
     const current = selected !== undefined ? selected : select.value;
     select.textContent = "";
@@ -396,9 +382,6 @@
       mouse: snapshot.mouse || "",
       osPointerSpeed: snapshot.osPointerSpeed || 0,
       desktop: snapshot.desktop || null,
-      desktopResolution: snapshot.desktopResolution || "",
-      desktopRefresh: snapshot.desktopRefresh || 0,
-      desktopScale: snapshot.desktopScale || 0,
       cfgVersion: snapshot.cfgVersion || "",
       summary: snapshot.summary || {},
       settings: {},
@@ -493,7 +476,6 @@
     platformKey,
     platformLabel,
     displayTitle,
-    desktopParts,
     fillSelect,
     card,
     paintHero,
