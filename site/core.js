@@ -271,10 +271,11 @@
     ].filter(Boolean);
     const meta = el("span", "card-meta", metaParts.join(" / "));
     const stats = el("span", "card-stats");
+    // Sliders are 0-100 positions like the rulers; no percent sign.
     const items = [
       [Number.isFinite(summary.mouseSpeed) ? summary.mouseSpeed + cacheMark(summary, "mouseSpeed") : "—", t("card.mouse")],
-      [Number.isFinite(summary.cameraSpeed) ? summary.cameraSpeed + "%" + cacheMark(summary, "cameraSpeed") : "—", t("card.camera")],
-      [Number.isFinite(summary.keyboardCamera) ? summary.keyboardCamera + "%" + cacheMark(summary, "keyboardCamera") : "—", t("card.keyboard")],
+      [Number.isFinite(summary.cameraSpeed) ? summary.cameraSpeed + cacheMark(summary, "cameraSpeed") : "—", t("card.camera")],
+      [Number.isFinite(summary.keyboardCamera) ? summary.keyboardCamera + cacheMark(summary, "keyboardCamera") : "—", t("card.keyboard")],
     ];
     for (const [value, label] of items) {
       const cell = el("span");

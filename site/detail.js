@@ -15,7 +15,6 @@
     platformKey,
     platformLabel,
     displayTitle,
-    desktopParts,
     roleTag,
     summaryCell,
     cacheSources,
@@ -40,8 +39,8 @@
     if (profile.source !== "sample") return;
     const note = el("p", "detail-sample-note", t("detail.sampleNote"));
     note.id = "detailSampleNote";
-    const meta = $("detailMeta");
-    if (meta) meta.after(note);
+    const head = document.querySelector(".detail-head");
+    if (head) head.after(note);
   }
 
   async function copyLink() {
@@ -67,9 +66,6 @@
       platformLabel(platformKey(profile), profile.platformName),
     ].filter(Boolean);
     const secondary = [
-      profile.resolution,
-      profile.dpi ? `${profile.dpi} DPI` : "",
-      profile.osPointerSpeed ? t("card.pointer", { notch: pointerNotch(profile.osPointerSpeed) }) : "",
       profile.mouse,
       profile.cfgVersion ? t("detail.client", { version: profile.cfgVersion }) : "",
     ].filter(Boolean);
@@ -105,18 +101,8 @@
     const cacheNote = $("cacheNote");
     if (cacheNote) cacheNote.hidden = !cacheSources(summary);
     if (profile.dpi) grid.append(summaryCell(profile.dpi + " DPI", t("detail.dpi")));
-    const pointer = profile.osPointerSpeed
-      ? `${t("detail.pointer")} ${pointerNotch(profile.osPointerSpeed)}/11`
-      : "";
-    const desktop = desktopParts(profile);
-    if (desktop) {
-      const cell = summaryCell([desktop, pointer].filter(Boolean).join(" / "), t("detail.reference"));
-      cell.classList.add("summary-cell-wide");
-      grid.append(cell);
-    } else if (pointer) {
-      const cell = summaryCell(`${pointerNotch(profile.osPointerSpeed)}/11`, t("detail.pointer"));
-      cell.classList.add("summary-cell-wide");
-      grid.append(cell);
+    if (profile.osPointerSpeed) {
+      grid.append(summaryCell(`${pointerNotch(profile.osPointerSpeed)}/11`, t("detail.pointer")));
     }
     renderFullSettings(profile);
     const details = document.querySelector(".full-settings");

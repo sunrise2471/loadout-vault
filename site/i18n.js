@@ -20,6 +20,7 @@
       header: { download: "下载客户端", github: "GitHub", upload: "上传设置" },
       hero: {
         kicker: "配置档案",
+        eyebrow: "英雄联盟设置快照",
         quoteOpen: "“",
         quoteText: "改变，就是好事。",
         quoteClose: "”",
@@ -31,8 +32,9 @@
       },
       filters: {
         label: "筛选",
+        search: "搜索",
         searchLabel: "搜索配置",
-        searchPlaceholder: "搜索标题、大区或位置",
+        searchPlaceholder: "标题、大区或位置",
         region: "区服",
         platform: "大区",
         resolution: "分辨率",
@@ -185,6 +187,7 @@
       header: { download: "Download app", github: "GitHub", upload: "Upload settings" },
       hero: {
         kicker: "Loadout",
+        eyebrow: "League of Legends settings snapshots",
         quoteOpen: "“",
         quoteText: "Change is good.",
         quoteClose: "”",
@@ -196,8 +199,9 @@
       },
       filters: {
         label: "Filters",
+        search: "Search",
         searchLabel: "Search snapshots",
-        searchPlaceholder: "Search title, server or role",
+        searchPlaceholder: "Title, server or role",
         region: "Region",
         platform: "Server",
         resolution: "Resolution",

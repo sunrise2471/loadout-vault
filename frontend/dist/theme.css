@@ -138,6 +138,11 @@ body { background: var(--bg); }
 
 /* buttons */
 .btn { border-radius: 2px; background: #0C1522; border-color: var(--control-border); }
+/* .btn-quiet must outrank the .btn background above, otherwise the two import
+   actions render as heavy as 新建快照. */
+.btn.btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn.btn-quiet:hover { background: var(--row-hover); color: var(--ink); }
+.btn:active { transform: translateY(1px); }
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -474,6 +479,12 @@ body { background: var(--bg); }
 .row-write .key { color: var(--ink); }
 .row { transition: background-color 120ms ease; }
 .row:hover { background: var(--row-hover-soft); }
+.snapshot-row:active { background: var(--selected); }
+/* Six underlined links in a row out-shout the snapshot title. Keep the
+   restraint until the pointer or keyboard is actually on one. */
+.title-links .link-quiet { text-decoration: none; }
+.title-links .link-quiet:hover,
+.title-links .link-quiet:focus-visible { text-decoration: underline; }
 
 /* sliders become a four-point rune path */
 .guide-dots { position: relative; gap: 14px; align-items: center; }
