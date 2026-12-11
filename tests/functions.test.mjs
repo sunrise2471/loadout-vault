@@ -100,9 +100,9 @@ test("snapshot missing a core file is rejected", async () => {
 test("account identity is stripped and the name sanitized", async () => {
   const files = await readZip(new Uint8Array(await readFile(samplePath("mid-55"))));
   const manifest = JSON.parse(new TextDecoder().decode(files.get("manifest.json")));
-  manifest.accountId = "4131172136";
-  manifest.accountName = "叶的事业#33827";
-  manifest.name = "叶的事业#33827 副本";
+  manifest.accountId = "1000000001";
+  manifest.accountName = "示例玩家#00001";
+  manifest.name = "示例玩家#00001 副本";
   files.set("manifest.json", new TextEncoder().encode(JSON.stringify(manifest)));
   const result = await parseAndSanitize(writeZip(files));
   const out = JSON.parse(new TextDecoder().decode(result.files.get("manifest.json")));

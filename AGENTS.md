@@ -6,7 +6,7 @@ Windows 小工具：英雄联盟（国服优先）设置快照、分类迁移与
 
 - `go test ./...`（提交前必须全绿；工作区提交测试门自动探测 `go.mod`）
 - **提交前钩子**：`.githooks/pre-commit` 拒绝新增/修改大于 20KB 的文本文件（`core.hooksPath` 已指向 `.githooks`）。被拒就按报错拆文件，不要往 `size-allowlist.txt` 里加。
-- `node --test tests/*.test.mjs`（云函数、摘要回退与双语词典；没有自动门，提交前手动跑，零依赖）
+- `node --test tests/*.test.mjs`（云函数、摘要回退、双语词典与键帽/刻度尺；没有自动门，提交前手动跑，零依赖）
 - 云函数与 Go 的核心逻辑是两份实现，`site/files/*.lvs` 是双方共用的黄金样例；改 `.lvs` 格式必须两边测试都过，规范见 `docs/snapshot-format.md`
 - 用本机真实配置做只读验证：`go run ./cmd/lvault detect`；**禁止**把任何用户配置样本提交进仓库
 - 核心逻辑在 `internal/lolcfg`，纯 Go、无 UI 依赖；Wails UI 只做薄层
@@ -16,7 +16,7 @@ Windows 小工具：英雄联盟（国服优先）设置快照、分类迁移与
 - 设置分两层：**服务端按账号**（`PersistedSettings.json` 是缓存，`SettingsToPersist.json` 定义上云范围）+ **本地硬件项**（`game.cfg` 的 `Height/Width/WindowMode/WaitForVerticalSync/FrameCapType`，不上云）。实测本地文件在重启/换号后优先，跨账号无锁还原已通过（见下）。
 - **按英雄施法方式**只存在 `PersistedSettings.json` 的 `Input.ini / Quickbinds.<Champion>`（`evt...smart` = 0/1），`input.ini` 里没有；目标缺 section 时按源 section 名创建（仅 14 个 smart 键、同 `CfgVersion`），其他缺 section 仍跳过。26.8 起官方还有按英雄完整键位（训练模式内设置），其 section 命名/存储尚未验证；本版只处理 `Quickbinds.<Champion>`，不要声称支持完整键位。
 - `GameMouseSpeed` 存的是 **0–20 档位**，游戏内滑块是 0–100、步进 5（文件值 ×5 = 界面值；默认 10 = 50）。别把它当百分比直接写，30 这种越界值会出问题。
-- **键帽与刻度尺只画真实值**：`input.ini` 的值只在完整匹配 `[...]` 序列时画键帽（`frontend/dist/keycaps.js` 与 `site/keycaps.js` 两份实现，解析规则要一致）；三个滑块键（`GameMouseSpeed` ×5、`DynamicCameraSpeed`/`KeyboardScrollSpeed` ×100）的刻度尺只画 `update`/`add` 的键，保留或跳过的键不能显示成待写；缺值画空轨 +「—」，不要落成 0。`keycaps.css` 必须排在 `theme.css` 之后加载。
+- **键帽与刻度尺只画真实值**：`input.ini` 的值只在完整匹配 `[...]` 序列时画键帽（`frontend/dist/keycaps.js` 与 `site/keycaps.js` 两份实现，解析规则要一致）；三个滑块键（`GameMouseSpeed` ×5、`DynamicCameraSpeed`/`KeyboardScrollSpeed` ×100）的刻度尺只画 `update`/`add` 的键，保留或跳过的键不能显示成待写；缺值画空轨 +「—」，不要落成 0（服务端缺值返回 `null`，`Number(null) === 0`，判断时先排除 `null`/`undefined`/空串）。`keycaps.css` 必须排在 `theme.css` 之后加载。
 - **彩蛋 B 不得抢点击**：`frontend/dist/easteregg.js` 与 `site/easteregg.js` 必须逐字节一致；落点用 `pickSpot` 与**控件、文字（按文本节点逐行）、图片**三类 rect 做外扩 18px 的矩形避让，无空位就不出现；弹层打开、页面不可见或客户端 `body[data-lv-busy]` 时不出；任何点击/按键/滚动/滚轮/触摸/窗口变化都先收起字母（`contains` 只对 Node 调用，`resize` 的 target 是 window）；覆盖层只留一个关闭按钮，Tab/Esc 不得逃逸；视觉是 44×44 触控区内的 28×32 镂空 B，不要退回字体字符。
 - 游戏退出会重写 `PersistedSettings.json`：写前自动备份、原子写、恢复原只读状态。运行中还原的值可能被客户端退出时的内存缓存回写覆盖，界面和使用说明已提示先完全退出。
 - 国服路径：`<root>/Game/Config/{game.cfg,input.ini,PersistedSettings.json}`；客户端另有 `<root>/LeagueClient/Config/LeagueClientSettings.yaml`（含 accountId，**禁止**纳入快照）。
@@ -78,7 +78,8 @@ Windows 小工具：英雄联盟（国服优先）设置快照、分类迁移与
 - **自动选中**：`state.json` 记录 lastApplied；`ListSnapshots` 标 `lastApplied`。启动优先它，其次当前账号的非回滚点；账号未知不猜。`Restore` 成功后写 lastApplied。`state.json`/`shares.json` 用 `writeJSONAtomic`，损坏不阻断列表；`shares.json` 损坏改名 `.corrupt` 并由 `LocalState` 提示，别让重写抹掉撤回码。
 - **客户端设置库**：`gallery.go` 的 `ShareSnapshot` 只发 `sanitizeForShare` 副本；`ImportFromLink` 只接受配置的 gallery scheme/host（跨 host 重定向直接拒绝）、限 24MB、走 `LoadSnapshot`/`importSnapshotFile`；不做通用 URL 下载器。上传返回撤回码，`shares.json` 只存原始 token；服务端只在 KV metadata 存 SHA-256，列表端点不读该字段。
 - **站点撤回**：`DELETE /api/snapshots/:id` 用 `X-Revoke-Token`；上传响应带 `revokeToken`；`buildMetadata(profile, revokeHash)`；旧上传没有 hash 返回 403。示例 `.lvs` 是少量演示键，详情里明确标注，不要再写成完整配置。
-- **文件大小**：`site/app.js` 已到 20,476B（钩子上限 20,480），下次改它之前必须先拆模块，不要再往里加；`frontend/dist/index.html` 19,447B，余量也不多。
+- **文件大小**：`site/app.js` 已到 20,476B（钩子上限 20,480），下次改它之前必须先拆模块，不要再往里加；`frontend/dist/index.html` 19,472B，余量也不多。
+- **发布标签与产物同源**：先定稿 CHANGELOG、改完五处版本号并重新打包，再提交、打 tag、上传 Release；tag 必须指向实际构建产物的那个提交，Release 说明从最终 CHANGELOG 生成。0.5.3 的 tag 停在 `bccd623`，而 zip 里的 CHANGELOG 来自 `fc662d7`，Release 说明也留着旧文案——不要重复。
 - **`Restore` 签名**：新增 `preApplyName`（前端传本地化名称）；`RestoreInfo.preApply` 保留 `autoBackup` 别名；预览 mock/测试同步。`Manifest.Kind` 旧读取器忽略，网站重建 manifest 时丢弃。
 
 ## 结构

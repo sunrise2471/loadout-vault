@@ -116,10 +116,10 @@
 
   // The preview mock tracks the shipped desktop version. Keep it in one place
   // instead of letting a stale literal drift from main.go.
-  const PREVIEW_APP_VERSION = "0.5.3";
+  const PREVIEW_APP_VERSION = "0.5.4";
   const demoSnapshot = {
     name: "夜战 · 中单",
-    account: "叶的事业#33827",
+    account: "示例玩家#00001",
     platform: "HN1",
     platformName: "艾欧尼亚",
     path: "demo",
@@ -314,7 +314,7 @@
     ResetInstall: async () => demoInstall,
     CurrentAccount: async () => (noAccountPreview
       ? {}
-      : { id: "4131172136", name: "叶的事业#33827", platform: "HN1", platformName: "艾欧尼亚" }),
+      : { id: "1000000001", name: "示例玩家#00001", platform: "HN1", platformName: "艾欧尼亚" }),
     ClientRunning: async () => false,
     UseInstall: async (path) => ({ ...demoInstall, root: path }),
     ListSnapshots: async () => (noAccountPreview

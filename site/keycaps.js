@@ -41,6 +41,11 @@
   }
 
   function clamp(value) {
+    // The server sends null when both game.cfg and the cache lack a key;
+    // Number(null) is 0, which would draw a plausible-looking zero instead of
+    // an empty track. Empty strings and undefined are missing for the same
+    // reason.
+    if (value === null || value === undefined || value === "") return null;
     const number = Number(value);
     if (!Number.isFinite(number)) return null;
     return Math.max(0, Math.min(100, Math.round(number)));

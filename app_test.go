@@ -51,7 +51,7 @@ func newTestInstall(t *testing.T) (*App, string) {
 	}
 	app := NewApp()
 	app.accountProvider = func(string) (riotclient.Account, error) {
-		return riotclient.Account{ID: "4131172136", Name: "叶的事业#33827"}, nil
+		return riotclient.Account{ID: "1000000001", Name: "示例玩家#00001"}, nil
 	}
 	if _, err := app.UseInstall(root); err != nil {
 		t.Fatalf("UseInstall: %v", err)
@@ -82,14 +82,14 @@ func restoreWithPlan(t *testing.T, app *App, path string, includeHardware, allow
 func TestSanitizeForShare(t *testing.T) {
 	snap := &lolcfg.Snapshot{
 		Manifest: lolcfg.Manifest{
-			Name:        "叶的事业#33827",
-			AccountID:   "4131172136",
-			AccountName: "叶的事业#33827",
+			Name:        "示例玩家#00001",
+			AccountID:   "1000000001",
+			AccountName: "示例玩家#00001",
 		},
 		Files: map[string][]byte{
 			lolcfg.FileGameCFG:   []byte(appGameCFG),
 			lolcfg.FilePersisted: []byte(appPersisted),
-			"ItemSets.json":      []byte(`{"accountId":"4131172136"}`),
+			"ItemSets.json":      []byte(`{"accountId":"1000000001"}`),
 		},
 	}
 	share := sanitizeForShare(snap)
@@ -105,11 +105,11 @@ func TestSanitizeForShare(t *testing.T) {
 	if len(share.Files) != 2 || len(share.Manifest.Files) != 2 {
 		t.Fatalf("share files = %d, manifest files = %d; want 2", len(share.Files), len(share.Manifest.Files))
 	}
-	if snap.Manifest.AccountName != "叶的事业#33827" {
+	if snap.Manifest.AccountName != "示例玩家#00001" {
 		t.Fatal("sanitizeForShare mutated the original snapshot")
 	}
 
-	snap.Manifest.Name = "叶的事业#33827 副本"
+	snap.Manifest.Name = "示例玩家#00001 副本"
 	share = sanitizeForShare(snap)
 	if share.Manifest.Name != "副本" {
 		t.Fatalf("share name = %q; want the account name removed and the rest kept", share.Manifest.Name)
@@ -164,7 +164,7 @@ func TestRestoreAutoBackupsTargetAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	account := riotclient.Account{ID: "4131172136", Name: "叶的事业#33827", Platform: "HN1"}
+	account := riotclient.Account{ID: "1000000001", Name: "示例玩家#00001", Platform: "HN1"}
 	app := NewApp()
 	app.accountProvider = func(string) (riotclient.Account, error) { return account, nil }
 	if _, err := app.UseInstall(root); err != nil {
@@ -448,7 +448,7 @@ func TestAppCreateListAndPlan(t *testing.T) {
 
 	app := NewApp()
 	app.accountProvider = func(string) (riotclient.Account, error) {
-		return riotclient.Account{ID: "4131172136", Name: "叶的事业#33827"}, nil
+		return riotclient.Account{ID: "1000000001", Name: "示例玩家#00001"}, nil
 	}
 	install, err := app.UseInstall(root)
 	if err != nil {
@@ -458,7 +458,7 @@ func TestAppCreateListAndPlan(t *testing.T) {
 		t.Fatalf("CfgVersion = %q", install.CfgVersion)
 	}
 	account, err := app.CurrentAccount()
-	if err != nil || account.Name != "叶的事业#33827" {
+	if err != nil || account.Name != "示例玩家#00001" {
 		t.Fatalf("CurrentAccount = %+v, %v", account, err)
 	}
 	if install.Locked != nil && *install.Locked {
@@ -482,7 +482,7 @@ func TestAppCreateListAndPlan(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateSnapshot: %v", err)
 	}
-	if snap.Name != "叶的事业#33827" || snap.Account != "叶的事业#33827" {
+	if snap.Name != "示例玩家#00001" || snap.Account != "示例玩家#00001" {
 		t.Fatalf("snapshot = %+v; want account as default name", snap)
 	}
 	list, err := app.ListSnapshots()
@@ -504,7 +504,7 @@ func TestAppCreateListAndPlan(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DuplicateSnapshot: %v", err)
 	}
-	if copied.Path == snap.Path || copied.Name != "夜战 副本" || copied.Account != "叶的事业#33827" {
+	if copied.Path == snap.Path || copied.Name != "夜战 副本" || copied.Account != "示例玩家#00001" {
 		t.Fatalf("duplicate = %+v", copied)
 	}
 	list, err = app.ListSnapshots()

@@ -79,9 +79,9 @@ func TestCurrentAccountFromAliases(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/player-account/aliases/v1/active":
-			json.NewEncoder(w).Encode(map[string]any{"game_name": "叶的事业", "tag_line": "33827", "active": true})
+			json.NewEncoder(w).Encode(map[string]any{"game_name": "示例玩家", "tag_line": "00001", "active": true})
 		case "/rso-auth/v1/authorization":
-			json.NewEncoder(w).Encode(map[string]any{"currentAccountId": 4131172136, "currentPlatformId": "HN1"})
+			json.NewEncoder(w).Encode(map[string]any{"currentAccountId": 1000000001, "currentPlatformId": "HN1"})
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -95,7 +95,7 @@ func TestCurrentAccountFromAliases(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CurrentAccount: %v", err)
 	}
-	if acct.Name != "叶的事业#33827" || acct.ID != "4131172136" {
+	if acct.Name != "示例玩家#00001" || acct.ID != "1000000001" {
 		t.Fatalf("account = %+v", acct)
 	}
 	if acct.Platform != "HN1" {

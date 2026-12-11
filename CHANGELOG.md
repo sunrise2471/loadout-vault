@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4 — 2026-12-12
+
+- **修复：站点缺值刻度落成 0**：`site/keycaps.js` 的 `clamp` 直接 `Number(value)`，而服务端在 game.cfg 与缓存都没有该键时返回 `null`；`Number(null) === 0`，于是缺值被画成 0 而不是空轨 +「—」。现在先排除 `null`/`undefined`/空串，再解析数字；新增测试锁住该行为。
+- **测试：键帽/刻度尺补自动化**：新增 `tests/keycaps.test.mjs`，覆盖两端 `parseBinding` 一致、桌面刻度尺只画 `update`/`add`、越界值不落成 0、站点缺值空轨、`input.ini` 与 PersistedSettings 镜像的键帽装饰。`node --test` 79 → 84。
+- **隐私：示例身份改为虚构值**：测试与预览 mock 里的真实格式账号名/ID 换成「示例玩家#00001」/`1000000001`；历史提交与旧 Release 仍含旧值，彻底清除需要改写历史，本版不处理。
+- **文档**：AGENTS 更新 `frontend/dist/index.html` 字节数（19,472B），并补发布规则——tag 必须指向实际构建产物的提交，Release 说明从最终 CHANGELOG 生成（0.5.3 的 tag/zip/说明不同源）。
+- **发布口径**：版本资源 0.5.4；`version_test.go` 继续校验 Go 常量、`.iss`、`winres.json`、`PREVIEW_APP_VERSION` 与 CHANGELOG 五处一致。
+
 ## 0.5.3 — 2026-12-10
 
 - **主次按钮恢复层级**：`theme.css` 的 `.btn { background }` 与 `.btn-quiet` 同特异性且后加载，把次要按钮的透明背景覆盖掉了——客户端「导入快照 / 从链接导入」和设置库详情「复制链接」与主按钮长得一模一样（实测两者背景都是 `rgb(12,21,34)`）。改用 `.btn.btn-quiet` 提高特异性；侧栏两个导入动作并排成一行，只留「新建快照」一个描边按钮。

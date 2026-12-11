@@ -382,7 +382,7 @@ func TestGUIDLogRecordsSwallowedAccountFailure(t *testing.T) {
 	if !strings.Contains(text, "读取当前账号失败") || !strings.Contains(text, "lockfile missing") {
 		t.Fatalf("account failure missing from log:\n%s", text)
 	}
-	if strings.Contains(text, "GameMouseSpeed") || strings.Contains(text, "叶的事业") {
+	if strings.Contains(text, "GameMouseSpeed") || strings.Contains(text, "示例玩家") {
 		t.Fatalf("log contains settings or account data:\n%s", text)
 	}
 }
