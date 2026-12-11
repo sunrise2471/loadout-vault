@@ -116,7 +116,7 @@
 
   // The preview mock tracks the shipped desktop version. Keep it in one place
   // instead of letting a stale literal drift from main.go.
-  const PREVIEW_APP_VERSION = "0.5.4";
+  const PREVIEW_APP_VERSION = "0.5.5";
   const demoSnapshot = {
     name: "夜战 · 中单",
     account: "示例玩家#00001",
@@ -376,7 +376,8 @@
       : { found: false, backupDir: "", startedAt: "", files: [] }),
     RecoverBackup: async () => ({ written: [], clientRunning: false }),
     ListInstalls: async () => [],
-    CheckUpdate: async () => ({ available: false, version: "", url: "" }),
+    CheckUpdate: async () => ({ available: false, version: "", url: "", autoInstall: false }),
+    InstallUpdate: async () => ({ failed: false, message: "" }),
     OpenUpdatePage: async () => {},
     Version: async () => PREVIEW_APP_VERSION,
     SchemaReport: async (path) => demoSchemaReport(path || ""),
@@ -481,6 +482,7 @@
   let busy = false;
   let updateURL = "";
   let updateVersion = "";
+  let updateAutoInstall = false;
   let nameMode = null;
   let nameTarget = null;
   let nameTrigger = null;
@@ -1302,6 +1304,7 @@
     els.nameSaveBtn.disabled = busy;
     els.nameCancelBtn.disabled = busy;
     els.nameInput.disabled = busy;
+    if (els.updateBtn) els.updateBtn.disabled = busy;
   }
 
   function icon(name) {
@@ -2866,6 +2869,11 @@
     els.restoreBtn.addEventListener("click", openRestoreModal);
     els.recoveryBtn.addEventListener("click", openRecoveryModal);
     els.updateBtn.addEventListener("click", () => {
+      if (busy) return;
+      if (updateAutoInstall) {
+        startUpdateInstall();
+        return;
+      }
       if (updateURL) api.OpenUpdatePage(updateURL).catch(() => {});
     });
     els.includeHardware.addEventListener("change", () => loadPlan());
@@ -2982,9 +2990,34 @@
 
   function renderUpdate() {
     if (!updateURL) return;
-    els.updateBtn.textContent = t("update.available", { version: updateVersion });
-    els.updateBtn.title = t("update.title");
+    els.updateBtn.textContent = t(updateAutoInstall ? "update.install" : "update.available", { version: updateVersion });
+    els.updateBtn.title = t(updateAutoInstall ? "update.installTitle" : "update.title");
     els.updateBtn.hidden = false;
+  }
+
+  async function startUpdateInstall() {
+    if (busy || !updateAutoInstall) return;
+    setBusy(true);
+    els.updateBtn.disabled = true;
+    els.updateBtn.textContent = t("update.downloading", { version: updateVersion });
+    try {
+      const result = await api.InstallUpdate();
+      if (result && result.failed) {
+        const notice = result.message || t("update.failed");
+        setActionNotice(notice, true);
+        setLastAction(notice);
+        setBusy(false);
+        renderUpdate();
+        return;
+      }
+      els.updateBtn.textContent = t("update.installing");
+    } catch (err) {
+      const notice = message(err);
+      setActionNotice(notice, true);
+      setLastAction(notice);
+      setBusy(false);
+      renderUpdate();
+    }
   }
 
   async function checkUpdate() {
@@ -2997,6 +3030,7 @@
     if (!info || !info.available) return;
     updateURL = info.url;
     updateVersion = info.version;
+    updateAutoInstall = !!info.autoInstall;
     renderUpdate();
   }
 

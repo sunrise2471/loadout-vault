@@ -34,7 +34,13 @@ type App struct {
 	accountProvider func(installRoot string) (riotclient.Account, error)
 	installProvider func() ([]lolcfg.Install, error)
 	ensureClosed    func() error
+	updateCheck     func(current string) (*update.Release, error)
+	updateDownload  func(ctx context.Context, release *update.Release, dir string) (string, error)
+	updateRun       func(path string) error
+	updateQuit      func()
+	installedCopy   func() bool
 	writing         atomic.Int32
+	updating        atomic.Bool
 	restoring       atomic.Bool
 	installMu       sync.RWMutex
 	stateMu         sync.Mutex
@@ -149,7 +155,13 @@ func NewApp() *App {
 		accountProvider: riotclient.CurrentAccount,
 		installProvider: func() ([]lolcfg.Install, error) { return lolcfg.DetectInstalls() },
 		ensureClosed:    winproc.CheckClosed,
-		galleryBase:     defaultGalleryBase,
+		updateCheck:     func(current string) (*update.Release, error) { return update.Check(current, nil) },
+		updateDownload: func(ctx context.Context, release *update.Release, dir string) (string, error) {
+			return update.DownloadInstaller(ctx, release, dir, nil)
+		},
+		updateRun:     update.RunInstaller,
+		installedCopy: isInstalledCopy,
+		galleryBase:   defaultGalleryBase,
 	}
 }
 
@@ -225,20 +237,110 @@ func (a *App) ChooseInstallDir() (string, error) {
 }
 
 type UpdateInfo struct {
-	Available bool   `json:"available"`
-	Version   string `json:"version"`
-	URL       string `json:"url"`
+	Available   bool   `json:"available"`
+	Version     string `json:"version"`
+	URL         string `json:"url"`
+	AutoInstall bool   `json:"autoInstall"`
+}
+
+type UpdateInstallResult struct {
+	Failed  bool   `json:"failed"`
+	Message string `json:"message"`
 }
 
 // CheckUpdate asks GitHub for a newer release. An offline or rate-limited
 // machine quietly gets an empty result: a failed check is not an error the
 // player can act on.
 func (a *App) CheckUpdate() UpdateInfo {
-	release, err := update.Check(appVersion, nil)
+	release, err := a.updateCheck(appVersion)
 	if err != nil || release == nil {
 		return UpdateInfo{}
 	}
-	return UpdateInfo{Available: true, Version: release.Version, URL: release.URL}
+	return UpdateInfo{
+		Available:   true,
+		Version:     release.Version,
+		URL:         release.URL,
+		AutoInstall: a.installedCopy() && len(release.SetupURLs) > 0 && release.SetupSHA256 != "",
+	}
+}
+
+// quitAfterUpdateDelay lets the frontend paint the "installing" state before
+// the window closes. It is a variable so tests do not sleep.
+var quitAfterUpdateDelay = 600 * time.Millisecond
+
+// InstallUpdate downloads the latest installer, verifies its SHA-256, starts
+// it, and schedules the app to quit. It takes no URL from the frontend: the
+// release metadata and the fixed site URL are the only sources.
+func (a *App) InstallUpdate() UpdateInstallResult {
+	if !a.updating.CompareAndSwap(false, true) {
+		return UpdateInstallResult{Failed: true, Message: "更新已在进行中"}
+	}
+	started := false
+	defer func() {
+		if !started {
+			a.updating.Store(false)
+		}
+	}()
+	if a.writing.Load() > 0 {
+		return UpdateInstallResult{Failed: true, Message: "正在写入设置，完成后再更新"}
+	}
+	if a.installedCopy != nil && !a.installedCopy() {
+		return UpdateInstallResult{Failed: true, Message: "便携版请手动下载更新"}
+	}
+	release, err := a.updateCheck(appVersion)
+	if err != nil {
+		return UpdateInstallResult{Failed: true, Message: "检查更新失败：" + err.Error()}
+	}
+	if release == nil {
+		return UpdateInstallResult{Failed: true, Message: "当前已经是最新版本"}
+	}
+	if len(release.SetupURLs) == 0 || release.SetupSHA256 == "" {
+		return UpdateInstallResult{Failed: true, Message: "这个版本没有可校验的安装包，请手动下载"}
+	}
+	dir, err := os.MkdirTemp("", "loadoutvault-update-")
+	if err != nil {
+		return UpdateInstallResult{Failed: true, Message: "创建更新临时目录失败：" + err.Error()}
+	}
+	path, err := a.updateDownload(context.Background(), release, dir)
+	if err != nil {
+		_ = os.RemoveAll(dir)
+		return UpdateInstallResult{Failed: true, Message: "下载更新失败：" + err.Error()}
+	}
+	if err := a.updateRun(path); err != nil {
+		_ = os.RemoveAll(dir)
+		return UpdateInstallResult{Failed: true, Message: "启动安装程序失败：" + err.Error()}
+	}
+	started = true
+	go func() {
+		time.Sleep(quitAfterUpdateDelay)
+		a.quitAfterUpdate()
+	}()
+	return UpdateInstallResult{Message: "安装程序已启动，应用即将关闭"}
+}
+
+func (a *App) quitAfterUpdate() {
+	if a.updateQuit != nil {
+		a.updateQuit()
+		return
+	}
+	runtime.Quit(a.ctx)
+}
+
+// isInstalledCopy reports whether this process is the per-user install, not
+// the portable exe. Auto-update only makes sense for the install: running the
+// Setup from a portable copy would create a second installation instead of
+// replacing the running file.
+func isInstalledCopy() bool {
+	exe, err := os.Executable()
+	if err != nil {
+		return false
+	}
+	base := os.Getenv("LOCALAPPDATA")
+	if base == "" {
+		return false
+	}
+	want := filepath.Join(base, "Programs", "LoadoutVault", "LoadoutVault.exe")
+	return strings.EqualFold(filepath.Clean(exe), filepath.Clean(want))
 }
 
 // updateReleasesPrefix is the only path this build may open in a browser.

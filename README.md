@@ -75,8 +75,10 @@ official Riot names; samples are small demo fixtures, not full player configs.
 - **Bilingual UI**: the desktop app and the gallery switch between 中文 and English
   without a reload; the choice is remembered. The quick-start guide is bilingual
   too.
-- **Update notice**: checks GitHub Releases at startup and shows a quiet link in the
-  status bar when a newer build exists (no silent download or install).
+- **Updates**: checks GitHub Releases at startup. On an installed copy, clicking
+  the status-bar notice downloads and verifies the installer, then installs it
+  silently and relaunches the new build. Portable copies, or releases without a
+  verifiable installer, only open the release page.
 - **Structure check**: after a game update, compare the current client structure
   with the last accepted baseline — added, removed, type-changed and file changes,
   with key names and types only, never values. Added or removed keys usually need

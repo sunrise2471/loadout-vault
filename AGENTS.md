@@ -65,7 +65,7 @@ Windows 小工具：英雄联盟（国服优先）设置快照、分类迁移与
 - **上传入口先看 `Content-Length` 再 `formData()`**：大 body 会在解析 multipart 时先吃内存，24MB 的文件大小检查来不及；`role` 文本字段限 64 字符。`createdAt` 必须规范化为 RFC3339（`new Date(x).toISOString()`），Go 的 `time.Time` 不接受 `2026-12-04` 这类格式，否则网站生成的 `.lvs` 桌面端无法导入。
 - **解压必须边读边限流**：小体积 deflate 可展开到 GB 级，先完整解压再检查大小会把 Worker 内存打爆；`inflateRaw` 读到 32MB 就中止。
 - **公开上传当前没有防刷/审核（2026-12-04 用户明确接受）**：不要默认它已有 Turnstile 或限流；要加时按 `docs/站点部署.md` 的说明接入。名称只做账号信息剥离，不审核内容。
-- **自动更新只做"检查 + 打开发布页"，不做静默下载安装**：`internal/update` 调 GitHub `releases/latest`，比较 `x.y.z`；请求失败（离线、限流）一律返回空结果，不能弹错误。未认证 API 每小时 60 次，每台机器启动查一次够用。
+- **自动更新：下载 + 校验 + 启动 Setup，不静默替换 exe**：`internal/update` 调 GitHub `releases/latest`，比较 `x.y.z`；请求失败（离线、限流）一律返回空结果。安装包 SHA-256 取自 release 的 `assets[].digest`（必须是 `LoadoutVault-<version>-Setup.exe`），先试设置库固定名，失败回退 GitHub 资产；`App.InstallUpdate` 不接受前端 URL，哈希不匹配拒绝执行，单源 2 分钟超时、上限 64MB。只对安装版（`%LOCALAPPDATA%\Programs\LoadoutVault\LoadoutVault.exe`）自动安装；便携版/无法校验时仍走发布页。安装用 `/SILENT /CLOSEAPPLICATIONS /NORESTART`，`.iss` 的 `[Run]` 去掉 `skipifsilent` 以便装完启动新版本，`RestartApplications=no` 防止重复启动。
 - **打开发布页的 URL 必须校验前缀**（`https://github.com/sunrise2471/loadout-vault/releases/`）：URL 来自前端，不校验等于给了一个任意链接打开器。GitHub 用户名改过（1yang2471 → sunrise2471），旧地址只靠 GitHub 重定向；代码里的前缀必须跟当前用户名一致，改用户名时同步 `internal/update`、`app.go`、站点下载链接。
 - **国内直连 `github.com` 会被重置（2026-12-04 实测 ERR_CONNECTION_RESET），而 `api.github.com` 可能正常**：更新检查能成功、点开链接打不开，是网络环境问题，不要改代码去"修"它。同日复核：`pages.dev` 3/3 可达，`github.com` 3/3 超时；站点「下载客户端」已改走 `site/dl/`，不再需要打开 GitHub。
 - **站点下载的客户端包不入库**：`site/dl/` 被 `.gitignore` 忽略（只留 `.gitkeep`），部署前从 `dist/` 复制成固定名 `LoadoutVault-Setup.exe` / `LoadoutVault-win64.zip`，并重写固定名 `SHA256SUMS.txt`；固定名会被覆盖，所以 `site/_headers` 对 `/dl/*` 设 `no-cache`。复制后先核对哈希与 `dist/`（即 Release 附件）一致。Pages 单文件上限 25MB。

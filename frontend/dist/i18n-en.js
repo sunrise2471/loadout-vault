@@ -334,7 +334,15 @@
         sharesCorrupt: "The share record is damaged and was preserved as {path}. Deleting a snapshot could leave a public upload unrevocable; handle this file first.",
         openData: "Open data folder",
       },
-      update: { available: "v{version} available", title: "A newer build is available; open the release page" },
+      update: {
+        available: "v{version} available",
+        install: "Download and install v{version}",
+        title: "A newer build is available; open the release page",
+        installTitle: "A newer build is available; download and install it",
+        downloading: "Downloading v{version}…",
+        installing: "The installer is running; the app will close",
+        failed: "Update failed",
+      },
       egg: { close: "Close" },
       common: { unknown: "Unknown", unknownError: "Unknown error" },
   };

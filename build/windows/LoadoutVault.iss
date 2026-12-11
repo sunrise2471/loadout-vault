@@ -1,5 +1,5 @@
 #define MyAppName "LoadoutVault"
-#define MyAppVersion "0.5.4"
+#define MyAppVersion "0.5.5"
 #define MyAppPublisher "LoadoutVault contributors"
 #define MyAppExeName "LoadoutVault.exe"
 
@@ -24,7 +24,8 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
-VersionInfoVersion=0.5.4.0
+RestartApplications=no
+VersionInfoVersion=0.5.5.0
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoDescription={#MyAppName} 安装程序
@@ -46,7 +47,7 @@ Name: "{group}\使用说明"; Filename: "{app}\使用说明.txt"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "运行 {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "运行 {#MyAppName}"; Flags: nowait postinstall
 
 [Code]
 function HasWebView2(): Boolean;
