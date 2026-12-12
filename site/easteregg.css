@@ -76,7 +76,10 @@
   border: 1px solid rgba(200, 170, 110, 0.4);
   border-radius: 3px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition: opacity 180ms ease;
 }
+.egg-image.is-ready { opacity: 1; }
 
 .egg-close {
   position: absolute;

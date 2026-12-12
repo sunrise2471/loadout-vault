@@ -338,6 +338,15 @@
     return cell;
   }
 
+  // Setting keys and section names are game data. Show their translated label
+  // as the primary line and keep the raw key as a dim monospace subline.
+  function labelCell(info, tag) {
+    const cell = el(tag, "setting-label");
+    cell.append(el("span", "setting-label-main", info.primary));
+    if (info.showRaw) cell.append(el("span", "setting-label-raw", info.raw));
+    return cell;
+  }
+
   function renderFullSettings(profile) {
     const body = document.getElementById("settingsBody");
     body.textContent = "";
@@ -345,17 +354,19 @@
     const entries = Object.entries(files);
     if (!entries.length) return;
     body.append(el("p", "settings-note", t("detail.fileValues")));
+    const keys = window.LV_SETTING_KEYS;
+    const lang = core.lang;
     for (const [file, sections] of entries) {
       const wrap = el("section", "settings-file");
       wrap.append(el("h3", null, file));
       for (const [section, values] of Object.entries(sections || {})) {
         const block = el("div", "settings-section");
-        block.append(el("h4", null, section));
+        block.append(labelCell(keys.sectionLine(section, lang), "h4"));
         const table = el("table", "settings-table");
         for (const [key, value] of Object.entries(values || {})) {
           const row = el("tr");
           const valueCell = el("td", null, String(value));
-          row.append(el("td", null, key), valueCell);
+          row.append(labelCell(keys.settingLine(key, lang), "td"), valueCell);
           table.append(row);
           // input.ini values are key bindings; draw them as keycaps.
           window.LVKeys.decorateValue(valueCell);

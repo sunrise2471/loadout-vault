@@ -102,7 +102,7 @@ go build -tags "desktop,production" -ldflags "-H windowsgui" -o LoadoutVault.exe
 iscc build/windows/LoadoutVault.iss
 
 # 便携版
-# 把 LoadoutVault.exe、docs/使用说明.txt、README.md、CHANGELOG.md、docs/changelog-archive.md 和 LICENSE 打进 zip
+# 把 LoadoutVault.exe、docs/使用说明.txt、README.md、CHANGELOG.md、docs/changelog-archive.md、docs/changelog-archive-0.3-0.4.md 和 LICENSE 打进 zip
 
 # CLI
 go run ./cmd/lvault detect
@@ -122,7 +122,7 @@ LoadoutVault 不是 Riot Games 官方项目，不代表 Riot Games 或其关联�
 
 网站首屏与客户端空状态使用的卡兹克原画（`assets/khazix-splash.jpg`）是 Riot Games 素材，仅作为本非商业项目的暗化底纹使用，不提供再分发授权。
 
-彩蛋图片（`assets/blg.jpg`）是 BLG 夺冠现场照，取自维护者自己的桌面壁纸；权利归摄影师与战队所有，仅作为本非商业项目的隐藏彩蛋打包，不提供再分发授权。
+彩蛋图片（`assets/blg.webp`）是 BLG 夺冠现场照，取自维护者自己的桌面壁纸；权利归摄影师与战队所有，仅作为本非商业项目的隐藏彩蛋打包，不提供再分发授权。
 
 标题与品牌字使用的 Cinzel 字体按 SIL Open Font License 1.1 授权（见 `site/assets/OFL-Cinzel.txt`）；数字改用系统等宽字体。
 

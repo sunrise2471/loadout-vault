@@ -116,7 +116,7 @@
 
   // The preview mock tracks the shipped desktop version. Keep it in one place
   // instead of letting a stale literal drift from main.go.
-  const PREVIEW_APP_VERSION = "0.5.5";
+  const PREVIEW_APP_VERSION = "0.5.6";
   const demoSnapshot = {
     name: "夜战 · 中单",
     account: "示例玩家#00001",
@@ -2055,12 +2055,27 @@
     gutter.append(icon(isWrite ? "tick" : isKeep ? "lock" : "minus"));
 
     const key = document.createElement("span");
-    key.className = "key";
-    const keyLabel = change.section && change.key
+    key.className = "key setting-label";
+    const keyInfo = change.section || change.key
+      ? window.LV_SETTING_KEYS.changeLine(change.section, change.key, lang)
+      : null;
+    if (keyInfo) {
+      const main = document.createElement("span");
+      main.className = "setting-label-main";
+      main.textContent = keyInfo.primary;
+      key.append(main);
+      if (keyInfo.showRaw) {
+        const raw = document.createElement("span");
+        raw.className = "setting-label-raw";
+        raw.textContent = keyInfo.raw;
+        key.append(raw);
+      }
+    } else {
+      key.textContent = t("plan.fileLevel");
+    }
+    key.title = change.section && change.key
       ? `${change.section}.${change.key}`
       : change.section || change.key || t("plan.fileLevel");
-    key.textContent = keyLabel;
-    key.title = keyLabel;
 
     row.append(gutter, key);
     if (isWrite) {

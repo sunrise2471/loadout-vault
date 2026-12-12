@@ -19,18 +19,18 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "0.5.5.0",
-          "product_version": "0.5.5.0"
+          "file_version": "0.5.6.0",
+          "product_version": "0.5.6.0"
         },
         "info": {
           "0409": {
             "FileDescription": "LoadoutVault settings snapshot tool",
-            "FileVersion": "0.5.5",
+            "FileVersion": "0.5.6",
             "InternalName": "LoadoutVault",
             "LegalCopyright": "MIT",
             "OriginalFilename": "LoadoutVault.exe",
             "ProductName": "LoadoutVault",
-            "ProductVersion": "0.5.5"
+            "ProductVersion": "0.5.6"
           }
         }
       }

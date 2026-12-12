@@ -22,7 +22,7 @@
   const MOBILE_MAX = 640;
   const FADE_IN_MS = 220;
   const FADE_OUT_MS = 500;
-  const IMAGE = "assets/blg.jpg";
+  const IMAGE = "assets/blg.webp";
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   function intersects(a, b) {
@@ -244,6 +244,17 @@
       : HOLD_MS;
   }
 
+  // The overlay opens on click, so the image is fetched once when the letter
+  // first appears; by the time the user clicks it the request is already warm.
+  let preloaded = false;
+
+  function preload(win) {
+    if (preloaded || typeof win.Image !== "function") return;
+    preloaded = true;
+    const image = new win.Image();
+    image.src = IMAGE;
+  }
+
   function spawn(win) {
     const document = win.document;
     if (!document || !document.body) return false;
@@ -263,6 +274,7 @@
     letter.style.setProperty("--egg-hold", `${hold}ms`);
     letter.style.setProperty("--egg-out-delay", `${FADE_IN_MS + hold}ms`);
     document.body.append(letter);
+    preload(win);
     watchModals(document, letter);
     guardLetter(win, letter);
 
@@ -305,7 +317,12 @@
     const image = document.createElement("img");
     image.className = "egg-image";
     image.alt = "";
+    image.decoding = "async";
     image.src = IMAGE;
+    // Fade the image in after it decodes, so the overlay never flashes empty.
+    const reveal = () => image.classList.add("is-ready");
+    if (typeof image.decode === "function") image.decode().then(reveal, reveal);
+    else image.addEventListener("load", reveal, { once: true });
 
     overlay.append(close, image);
     document.body.append(overlay);

@@ -12,6 +12,14 @@ _Avoid_: 配置, 存档, profile
 The in-game values stored in `game.cfg`, `input.ini` and `PersistedSettings.json`.
 _Avoid_: 快照 (the container)
 
+**界面文案 (UI copy)**:
+The product's own labels and hints, written by us and translated by the i18n dictionary. Different from the game's raw setting keys, which belong to the game and are only translated for display.
+_Avoid_: 设置项 (when meaning a game key)
+
+**设置键名 (setting key)**:
+A raw key or section name read from the game's config files, e.g. `GameMouseSpeed`, `GameEvents`, `Quickbinds.Ahri`. It is game data, not our copy; it may be translated for display but always keeps its original form for reference.
+_Avoid_: 设置 (the values), 界面文案
+
 **配置 (config)**:
 A snapshot as presented by the gallery. A display word, not a different artifact.
 _Avoid_: 配置 for the local file
@@ -99,6 +107,10 @@ _Avoid_: 区服
 **示例 (sample)**:
 A bundled demo snapshot in the gallery, not a player upload. It may contain only a subset of keys.
 _Avoid_: 玩家分享
+
+**键名词典 (key dictionary)**:
+A shared lookup of setting key and section names to their display labels per UI language. Unlisted keys fall back to the raw game key; it never changes what is written to disk.
+_Avoid_: i18n 词典 (that holds UI copy)
 
 **结构检查 (schema check)**:
 A comparison of section/key names and types against a baseline; it never reads or writes values.

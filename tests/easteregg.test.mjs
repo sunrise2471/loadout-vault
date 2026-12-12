@@ -1,9 +1,11 @@
 // Behaviour tests for the B easter egg. The placement rule is the part that
 // can break navigation if it is wrong: the letter must never sit on a control
-// the user is about to click, so it is tested as a pure function.
+// the user is about to click, so it is tested as a pure function. The image
+// budget is tested too: the overlay opens on click, so a heavy asset is felt.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -51,4 +53,23 @@ test("the pause between appearances stays inside its range", () => {
     const mid = egg.nextDelay(() => 0.5, 30000, 60000);
     assert.ok(mid >= 30000 && mid <= 60000, `mid delay ${mid} out of range`);
   }
+});
+
+test("the image stays inside the load budget and the script points at it", () => {
+  const budget = 120 * 1024;
+  for (const base of ["site", "frontend/dist"]) {
+    const scriptPath = join(here, "..", base, "easteregg.js");
+    const match = readFileSync(scriptPath, "utf8").match(/const IMAGE = "([^"]+)"/);
+    assert.ok(match, `${base}: IMAGE constant is missing`);
+    const imagePath = join(here, "..", base, match[1]);
+    assert.ok(existsSync(imagePath), `${base}: ${match[1]} does not exist`);
+    const size = statSync(imagePath).size;
+    assert.ok(size <= budget, `${base}: ${match[1]} is ${size} bytes (> ${budget})`);
+  }
+});
+
+test("both easter egg scripts are byte-identical", () => {
+  const a = readFileSync(join(here, "..", "site", "easteregg.js"));
+  const b = readFileSync(join(here, "..", "frontend", "dist", "easteregg.js"));
+  assert.deepEqual(a, b);
 });

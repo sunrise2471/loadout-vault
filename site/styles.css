@@ -483,6 +483,23 @@ body {
   font-family: var(--mono);
   font-size: 12px;
 }
+.setting-label { display: flex; flex-direction: column; gap: 1px; }
+.settings-section h4.setting-label { font-size: 12px; }
+.setting-label-main {
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setting-label-raw {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 36px 0 24px; }
